@@ -1946,7 +1946,7 @@ async function mmFiche(id, nom) {
 }
 
 W.ha = {
-  needs: ['tick'],
+  needs: ['tick', 'push'],
   create(box, { o }) {
     // "items" (the entity editor) wins over the older comma-separated "entities"; an item without its own
     // "control" follows the widget's. The agent checks the same rule before it switches anything.
@@ -2030,7 +2030,15 @@ W.ha = {
       }), ...(data.error ? [h('div', 'ha-err', icon('warn', 'm'), data.error)] : []));
     };
     const tick = every(2000, async () => { await load(); render(); }); // Ma Maison : 2 s au lieu de 4 s
-    return { update: () => { tick(); render(); } };
+    // Ma Maison : MQTT. L'agent met les messages Zigbee (zigbee2mqtt/...) dans les valeurs « z2m.* » ; dès qu'une
+    // arrive (interrupteur, appli, automatisation), on relit tout de suite au lieu d'attendre le tour suivant.
+    let mqSig = null, mqT = null;
+    const mqttVu = () => {
+      const sig = Object.keys(D.push || {}).filter((k) => k.startsWith('z2m.')).map((k) => k + ':' + (D.push[k]?.at || 0)).join('|');
+      if (mqSig !== null && sig !== mqSig) { clearTimeout(mqT); mqT = setTimeout(async () => { await load(); render(); }, 250); }
+      mqSig = sig;
+    };
+    return { update: () => { mqttVu(); tick(); render(); } };
   },
 };
 
