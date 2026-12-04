@@ -133,7 +133,7 @@ function highLatPortion(rule, angle) {
 // Le pont Ma Maison (/annee) donne 1 an d'adhan + iqama. La tablette garde la copie (marche sans réseau)
 // et la redemande chaque nuit après 3 h ; elle ne la remplace que si la mosquée a changé quelque chose (version).
 let MM_AN = null, mmDemande = 0;
-try { MM_AN = JSON.parse(localStorage.getItem('mm-annee') || 'null'); } catch { MM_AN = null; }
+try { MM_AN = JSON.parse(localStorage.getItem('mm-annee2') || 'null'); } catch { MM_AN = null; }
 const MM_SEM = { get length() { return MM_AN ? MM_AN.version : ''; } };
 let mmMosquee = MM_AN?.mosquee || '';
 function mmCharger() {
@@ -148,13 +148,14 @@ function mmCharger() {
     if (!MM_AN || MM_AN.version !== a.version || !MM_AN.jours[Object.keys(a.jours)[0]]) MM_AN = a;
     MM_AN.verifie = jour;
     mmMosquee = MM_AN.mosquee || '';
-    try { localStorage.setItem('mm-annee', JSON.stringify(MM_AN)); } catch {}
+    try { localStorage.setItem('mm-annee2', JSON.stringify(MM_AN)); } catch {}
   }).catch(() => {});
 }
 function mmCle(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
-function mmIqama(date, key) { return MM_AN?.jours?.[mmCle(date)]?.iq?.[key] || ''; }
+// comme Mawaqit : « +7 » (minutes après l'adhan) ou l'heure fixe (« 19:00 »)
+function mmIqama(date, key) { const j = MM_AN?.jours?.[mmCle(date)]; return (j?.iqr ? j.iqr[key] : j?.iq?.[key]) || ''; }
 function mmJour(date) {
   const t = MM_AN?.jours?.[mmCle(date)];
   if (!t) return null;
@@ -411,6 +412,7 @@ W['prayer-times'] = {
             if (opts.mosquee) {
               if (!rows[key].iqEl) { rows[key].iqEl = h('span', 'pt-iq'); rows[key].row.append(rows[key].iqEl); }
               rows[key].iqEl.textContent = key === 'sunrise' ? '' : mmIqama(now, key);
+              rows[key].row.classList.add('mm-3col');
             }
           }
         }

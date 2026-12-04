@@ -93,7 +93,8 @@ body::before { display: none !important; }
 .mm-f-lumi::-webkit-slider-runnable-track { height: 6px !important; background: linear-gradient(to right, #F5B544 var(--p, 0%), #2A2A2F var(--p, 0%)) !important; }
 .mm-f-lumi::-webkit-slider-thumb { background: #F5B544 !important; margin-top: -5px !important; }
 
-/* iqama à côté de l'adhan (comme Mawaqit) */
-.pt-row { align-items: baseline; }
-.pt-iq { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8em; min-width: 3.2em; text-align: right; margin-left: 10px; direction: ltr; }
+/* tableau des prières comme Mawaqit : nom | adhan au milieu | iqama à la fin (+7 ou heure fixe) */
+.pt-row.mm-3col { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 8px; }
+.pt-row.mm-3col .pt-v { text-align: center; min-width: 3.2em; }
+.pt-iq { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85em; text-align: right; direction: ltr; white-space: nowrap; }
 .pt-row.now .pt-iq { color: var(--mm-on); }
