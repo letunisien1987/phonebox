@@ -2039,6 +2039,11 @@ W.push = {
   create(box, { o }) {
     const key = o.key || '';
     let shown; // the item drawn last, null for "no data yet"; two values can share a millisecond, so not its time
+    // version Ma Maison : « goto » = un toucher ouvre la page du détail (comme les blocs de Ma Maison)
+    if (o.goto) {
+      box.classList.add('mm-lien');
+      box.addEventListener('click', () => window.dispatchEvent(new CustomEvent('mm-goto', { detail: o.goto })));
+    }
     const render = () => {
       const item = Object.prototype.hasOwnProperty.call(D.push, key) ? D.push[key] : null; // not Object.prototype for "__proto__"
       if (!item) {

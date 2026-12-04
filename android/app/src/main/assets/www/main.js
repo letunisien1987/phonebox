@@ -2462,6 +2462,9 @@ export function goPage(i, instant = false) {
   snapTimer = setTimeout(() => (pager.style.scrollSnapType = ''), 120);
 }
 
+// version Ma Maison : un bloc de l'accueil ouvre sa page
+window.addEventListener('mm-goto', (e) => gotoPageRef(e.detail));
+
 export function gotoPageRef(ref) {
   const n = resolvePage(ref);
   if (n < 0) return -1;
