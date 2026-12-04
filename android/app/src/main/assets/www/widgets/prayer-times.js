@@ -1,4 +1,4 @@
-import { cfg, en, fmtHM, h, tp } from '../main.js';
+import { cfg, en, fmtHM, h, tp, PANEL_HEADERS } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------- prayer times
@@ -129,7 +129,28 @@ function highLatPortion(rule, angle) {
  * Returns `{ fajr, sunrise, dhuhr, asr, maghrib, isha, estimated }` where `estimated` is true
  * during polar day or polar night when the sun never rises or sets.
  */
+// ---- version Ma Maison : horaires de la mosquée (Mawaqit, via le pont) au lieu du calcul astronomique ----
+const MM_SEM = {};
+let mmMosquee = '', mmCharge = 0;
+function mmCharger() {
+  if (Date.now() - mmCharge < 30 * 60 * 1000) return;
+  mmCharge = Date.now();
+  fetch('/mm/etat', { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).then((e) => {
+    const p = e.prieres || {};
+    mmMosquee = p.mosquee || '';
+    for (const j of p.semaine || []) if (j.d && j.t) MM_SEM[j.d] = j.t;
+  }).catch(() => { mmCharge = 0; });
+}
+function mmJour(date) {
+  const k = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const t = MM_SEM[k];
+  if (!t) return null;
+  const at = (hm) => { const [hh, mi] = String(hm || '0:0').split(':').map(Number); return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hh, mi, 0); };
+  return { fajr: at(t.fajr), sunrise: at(t.shuruq), dhuhr: at(t.dhuhr), asr: at(t.asr), maghrib: at(t.maghrib), isha: at(t.isha), estimated: false };
+}
+
 export function computePrayerTimes(date, lat, lon, options) {
+  if (options && options.mosquee) { const m = mmJour(date); if (m) return m; }
   const o = options || {};
   const method = PRAYER_METHODS[o.method] || PRAYER_METHODS.mwl;
   const asrFactor = o.asr === 'hanafi' ? 2 : 1;
@@ -333,7 +354,8 @@ W['prayer-times'] = {
     return {
       update() {
         const loc = resolveLocation(opts, cfg.weather);
-        locEl.textContent = loc.label;
+        if (opts.mosquee) mmCharger();
+        locEl.textContent = opts.mosquee && mmMosquee ? mmMosquee : loc.label;
         if (!loc.coords) {
           nextRow.hidden = true;
           estEl.hidden = true;
@@ -350,6 +372,7 @@ W['prayer-times'] = {
 
         const now = new Date();
         const calcOpts = {
+          mosquee: !!opts.mosquee,
           method: opts.method || 'mwl',
           asr: opts.asr || 'standard',
           highLat: opts.highLat || 'angle',
@@ -358,7 +381,7 @@ W['prayer-times'] = {
         const dayKey = [
           now.getFullYear(), now.getMonth(), now.getDate(), tzOffset,
           loc.coords.lat, loc.coords.lon, calcOpts.method, calcOpts.asr, calcOpts.highLat,
-          cfg.display && cfg.display.hour12 ? '12' : '24',
+          cfg.display && cfg.display.hour12 ? '12' : '24', Object.keys(MM_SEM).length,
         ].join(':');
 
         const info = nextPrayer(now, loc.coords.lat, loc.coords.lon, calcOpts);
