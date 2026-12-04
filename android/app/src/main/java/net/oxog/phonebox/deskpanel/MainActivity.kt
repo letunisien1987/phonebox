@@ -506,6 +506,9 @@ class MainActivity : Activity(), SensorEventListener {
                 val url = request.url
                 if (url.host == ASSET_HOST && url.path?.startsWith("/agent/") == true)
                     return if (fromPanel(request)) proxy(request) else FORBIDDEN()
+                // version Ma Maison : fiche lampe (appui long) -> pont Ma Maison sur pve, état et commandes seulement
+                if (url.host == ASSET_HOST && (url.path == "/mm/etat" || url.path == "/mm/cmd"))
+                    return if (fromPanel(request)) mmProxy(url) else FORBIDDEN()
                 // Require the panel header so sandboxed frames cannot probe installed apps through image loads.
                 if (url.host == ASSET_HOST && url.path?.startsWith("/phoneicons/") == true &&
                     (request.method != "GET" || !fromPanel(request))) return FORBIDDEN()
@@ -669,6 +672,24 @@ class MainActivity : Activity(), SensorEventListener {
     private fun fromPanel(req: WebResourceRequest): Boolean =
         req.requestHeaders.keys.any { it.equals(PANEL_HEADER, ignoreCase = true) } ||
             (req.method == "GET" && req.url.path in READ_ONLY_IMAGES)
+
+    /** Version Ma Maison : GET /mm/etat -> pont /etat ; GET /mm/cmd?j=<json> -> POST pont /cmd (WebView ne transmet pas les corps). */
+    private fun mmProxy(url: android.net.Uri): WebResourceResponse = try {
+        val path = url.path!!.removePrefix("/mm")
+        val c = java.net.URL("http://192.168.1.3:8100$path").openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 3000; c.readTimeout = 6000
+        val body = url.getQueryParameter("j")
+        if (path == "/cmd") {
+            c.requestMethod = "POST"; c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            c.outputStream.use { it.write((body ?: "{}").toByteArray()) }
+        }
+        val code = c.responseCode
+        val bytes = (if (code < 400) c.inputStream else c.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
+        WebResourceResponse("application/json", "utf-8", code, if (code < 400) "OK" else "Error", NO_STORE, java.io.ByteArrayInputStream(bytes))
+    } catch (e: Exception) {
+        WebResourceResponse("application/json", "utf-8", 502, "Bad Gateway", NO_STORE, java.io.ByteArrayInputStream("{}".toByteArray()))
+    }
 
     private fun proxy(req: WebResourceRequest): WebResourceResponse {
         val path = req.url.encodedPath!!.removePrefix("/agent")

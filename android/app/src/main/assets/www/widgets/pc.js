@@ -1894,6 +1894,56 @@ export function haState(e) {
   return s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
+// ---- version Ma Maison : fiche lampe (appui long), commandes par le pont Ma Maison ----
+const MM_LAMPE = { 'switch.salon': 'salon', 'switch.salle_a_manger': 'sam', 'light.lampe_couloir_white': 'couloir',
+  'light.lampe_couloir_rgb': 'anneau', 'switch.chambre_a_couche': 'chambre', 'light.chambre_baylassan': 'baylassan' };
+const MM_COULEURS = ['#FF4D4D', '#FF9F43', '#FFD93D', '#3DDC84', '#4C8DFF', '#B86BFF', '#FF5FA2', '#FFFFFF'];
+const MM_BLANCS = [['Chaud', 2700], ['Neutre', 4000], ['Froid', 6500]];
+const mmGet = async (p) => (await fetch('/mm/' + p, { headers: PANEL_HEADERS, cache: 'no-store' })).json();
+const mmCmd = (c) => fetch('/mm/cmd?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).catch(() => {});
+async function mmFiche(id, nom) {
+  document.querySelector('.mm-fiche')?.remove();
+  const fond = h('div', 'mm-fiche'), boite = h('div', 'mm-f-boite');
+  fond.appendChild(boite); document.body.appendChild(fond);
+  fond.addEventListener('click', (ev) => { if (ev.target === fond) fond.remove(); });
+  let l = {};
+  const dessine = () => {
+    const on = !!l.on, dim = l.bri != null, ct = !!l.ct || id === 'baylassan', coul = !!l.coul || id === 'baylassan';
+    const haut = h('div', 'mm-f-haut', h('div', 'mm-f-nom', nom), h('div', 'mm-f-etat', l.dispo === false ? 'Hors ligne' : on ? (dim ? `Allumé · ${l.bri} %` : 'Allumé') : 'Éteint'));
+    const bouton = h('button', 'mm-f-on' + (on ? ' on' : ''), on ? 'Éteindre' : 'Allumer');
+    bouton.onclick = () => { l.on = !on; mmCmd({ action: 'lumiere', id, on: !on }); dessine(); };
+    const ferme = h('button', 'mm-f-x', 'Fermer'); ferme.onclick = () => fond.remove();
+    const parts = [h('div', 'mm-f-ligne', haut, ferme), bouton];
+    if (dim) {
+      const r = document.createElement('input'); r.type = 'range'; r.min = 1; r.max = 100; r.value = l.bri || 1; r.className = 'mm-f-lumi';
+      const v = h('span', 'mm-f-val', `${r.value} %`);
+      r.oninput = () => { v.textContent = `${r.value} %`; };
+      r.onchange = () => { l.on = true; l.bri = +r.value; mmCmd({ action: 'lumi', id, pct: +r.value }); dessine(); };
+      parts.push(h('div', 'mm-f-titre', 'Luminosité'), h('div', 'mm-f-ligne', r, v));
+      const pr = h('div', 'mm-f-choix');
+      for (const p of [10, 25, 50, 75, 100]) { const b = h('button', 'mm-f-puce' + (l.bri === p && on ? ' on' : ''), `${p} %`);
+        b.onclick = () => { l.on = true; l.bri = p; mmCmd({ action: 'lumi', id, pct: p }); dessine(); }; pr.appendChild(b); }
+      parts.push(pr);
+    }
+    if (ct && id !== 'baylassan') {
+      const bl = h('div', 'mm-f-choix');
+      for (const [n, kv] of MM_BLANCS) { const b = h('button', 'mm-f-puce', n);
+        b.onclick = () => { l.on = true; mmCmd({ action: 'teinte', id, kelvin: kv }); dessine(); }; bl.appendChild(b); }
+      parts.push(h('div', 'mm-f-titre', 'Blanc'), bl);
+    }
+    if (coul) {
+      const cl = h('div', 'mm-f-choix');
+      for (const c of MM_COULEURS) { const b = h('button', 'mm-f-rond'); b.style.background = c;
+        b.onclick = () => { l.on = true; l.rgb = c; mmCmd({ action: 'couleur', id, hex: c }); dessine(); }; cl.appendChild(b); }
+      parts.push(h('div', 'mm-f-titre', 'Couleur'), cl);
+    }
+    boite.replaceChildren(...parts);
+  };
+  boite.replaceChildren(h('div', 'mm-f-nom', nom), h('div', 'mm-f-etat', 'Chargement…'));
+  try { l = ((await mmGet('etat')).lumieres || {})[id] || {}; } catch { l = { dispo: false }; }
+  dessine();
+}
+
 W.ha = {
   needs: ['tick'],
   create(box, { o }) {
@@ -1964,7 +2014,17 @@ W.ha = {
         const can = it.control && HA_SWITCHABLE.has(dom) && e.state !== 'unavailable';
         const tile = h('div', 'ha-tile' + (active ? ' on' : '') + (can ? ' can' : '') + (busy.has(e.id) ? ' busy' : '') + (e.state === 'unavailable' ? ' gone' : ''),
           ...(it.showIcon ? [h('span', 'ha-ico', rich(icon))] : []), ...(it.showName ? [h('span', 'ha-name', it.name || e.name)] : []), h('b', 'ha-state', haState(e)));
-        if (can) tile.addEventListener('click', () => toggle(e));
+        if (can) tile.addEventListener('click', () => { if (tile._long) { tile._long = false; return; } toggle(e); });
+        // version Ma Maison : appui long = fiche de la lampe (luminosité, blanc, couleur)
+        if (MM_LAMPE[e.id]) {
+          let tm = 0, x0 = 0, y0 = 0;
+          const stop = () => clearTimeout(tm);
+          tile.addEventListener('pointerdown', (ev) => { x0 = ev.clientX; y0 = ev.clientY; tile._long = false;
+            tm = setTimeout(() => { tile._long = true; try { haptic(); } catch {} mmFiche(MM_LAMPE[e.id], it.name || e.name); }, 450); });
+          tile.addEventListener('pointermove', (ev) => { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 12) stop(); });
+          tile.addEventListener('pointerup', stop); tile.addEventListener('pointercancel', stop); tile.addEventListener('pointerleave', stop);
+          tile.addEventListener('contextmenu', (ev) => ev.preventDefault());
+        }
         return tile;
       }), ...(data.error ? [h('div', 'ha-err', icon('warn', 'm'), data.error)] : []));
     };

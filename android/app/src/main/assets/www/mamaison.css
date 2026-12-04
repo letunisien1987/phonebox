@@ -71,3 +71,21 @@ body::before { display: none !important; }
 .w-push .w-title { color: var(--muted) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; }
 .mm-lien { cursor: pointer; }
 .mm-lien:active { transform: scale(.98); }
+
+/* fiche lampe (appui long), style Ma Maison */
+.mm-fiche { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+.mm-f-boite { width: min(460px, 86vw); background: #18181B; border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; color: #F4F4F5; }
+.mm-f-ligne { display: flex; align-items: center; gap: 12px; }
+.mm-f-haut { flex: 1; }
+.mm-f-nom { font-size: 20px; font-weight: 600; }
+.mm-f-etat { font-size: 13px; color: #A1A1AA; margin-top: 2px; }
+.mm-f-titre { font-size: 12px; color: #A1A1AA; margin-top: 4px; }
+.mm-f-x { background: #25252A; color: #F4F4F5; border: 0; border-radius: 14px; padding: 8px 14px; font-size: 13px; }
+.mm-f-on { background: #25252A; color: #F4F4F5; border: 0; border-radius: 16px; padding: 12px; font-size: 15px; font-weight: 600; }
+.mm-f-on.on { background: #F5B544; color: #1C1407; }
+.mm-f-lumi { flex: 1; accent-color: #F5B544; height: 28px; }
+.mm-f-val { width: 52px; text-align: right; font-size: 14px; }
+.mm-f-choix { display: flex; gap: 8px; flex-wrap: wrap; }
+.mm-f-puce { background: #25252A; color: #F4F4F5; border: 0; border-radius: 14px; padding: 8px 14px; font-size: 13px; }
+.mm-f-puce.on { background: #F5B544; color: #1C1407; }
+.mm-f-rond { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #2A2A2F; }
