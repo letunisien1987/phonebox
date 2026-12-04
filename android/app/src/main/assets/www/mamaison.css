@@ -1,0 +1,56 @@
+/* Thème « Ma Maison » (version d'Ahmed, fork letunisien1987/phonebox).
+   Reprend la charte de l'appli Ma Maison : fond noir, cartes gris foncé, allumé = jaune PLEIN, éteint = gris.
+   Chargé en dernier dans index.html : il ne fait que recolorer, aucun comportement changé. */
+:root, body, body[data-theme] {
+  --bg: #0E0E10;
+  --card: #18181B;
+  --card-hi: #202024;
+  --line: #2A2A2F;
+  --text: #F4F4F5;
+  --muted: #A1A1AA;
+  --dim: #71717A;
+  --accent: #F5B544;
+  --mm-on: #F5B544;
+  --mm-onink: #1C1407;
+  --mm-off: #25252A;
+}
+body { background: var(--bg) !important; }
+body::before { display: none !important; }
+
+/* une page = une seule surface : cartes pleines, sans contour, coins Ma Maison */
+.card { background: var(--card) !important; border: 0 !important; border-radius: 22px !important; }
+
+/* titres des widgets en gris discret (plus de bleu) */
+.w-title { color: var(--muted) !important; font-size: 12px; letter-spacing: .14em; }
+
+/* tuiles Home Assistant : comme les lampes de Ma Maison */
+.ha-grid { gap: 10px; grid-auto-rows: minmax(72px, 1fr); }
+.ha-tile { background: var(--mm-off) !important; border: 1px solid var(--line) !important; border-radius: 20px !important;
+  padding: 10px 14px !important; justify-content: space-between !important; }
+.ha-tile .ha-name { color: var(--muted); font-size: 14px; font-weight: 500; }
+.ha-tile .ha-state { color: var(--text); font-size: 17px; font-weight: 600; }
+.ha-tile .ha-ico { color: var(--muted); }
+.ha-tile.on { background: var(--mm-on) !important; border-color: var(--mm-on) !important; }
+.ha-tile.on .ha-name, .ha-tile.on .ha-state, .ha-tile.on .ha-ico, .ha-tile.on svg { color: var(--mm-onink) !important; stroke: var(--mm-onink); }
+.ha-tile.gone { opacity: .4; }
+
+/* barre de pages à gauche : sélection en pastille grise, icônes au trait grises */
+#dots.pagebar .dot { color: var(--muted); }
+#dots.pagebar .dot.on { color: var(--text) !important; background: #2A2A2F !important; box-shadow: none !important; }
+
+/* boutons raccourcis (scènes) : pastilles grises, texte blanc */
+.key { background: var(--mm-off) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; color: var(--text) !important; box-shadow: none !important; }
+.key .k-icon { color: var(--muted) !important; }
+.key .k-label { color: var(--text) !important; font-weight: 600; }
+
+/* listes « valeur envoyée » : lignes aérées, séparateurs fins, pastille de couleur au lieu de la barre */
+.push-list { gap: 0 !important; }
+.pl-i { background: none !important; border-left: 0 !important; border-radius: 0 !important; padding: 8px 2px !important;
+  border-bottom: 1px solid #232327; font-size: 15px !important; align-items: center; }
+.pl-i:last-child { border-bottom: 0; }
+.pl-l { color: var(--text); font-weight: 500; }
+.pl-v { color: var(--muted); font-weight: 500; }
+.pl-i[style*="--lc"] .pl-v { color: var(--lc); font-weight: 600; }
+
+/* prières : prochaine prière en jaune */
+.pt-next-name, .pt-row.now .pt-v { color: var(--mm-on) !important; }

@@ -1888,6 +1888,9 @@ export function haState(e) {
   }
   if (dom === 'scene' || dom === 'script' || dom === 'button' || dom === 'input_button') return tp('Run');
   if (/^-?\d+(\.\d+)?$/.test(s)) { const n = +s; return (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + (e.unit ? ' ' + e.unit : ''); }
+  // version Ma Maison : états courants en français
+  const FR = { on: 'Allumé', off: 'Éteint', playing: 'En lecture', paused: 'En pause', idle: 'Inactif', standby: 'En veille', home: 'Maison', not_home: 'Absent', open: 'Ouvert', closed: 'Fermé' };
+  if (FR[s]) return FR[s];
   return s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
