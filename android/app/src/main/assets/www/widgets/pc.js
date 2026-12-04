@@ -1895,8 +1895,8 @@ export function haState(e) {
 }
 
 // ---- version Ma Maison : fiche lampe (appui long), commandes par le pont Ma Maison ----
-const MM_LAMPE = { 'switch.salon': 'salon', 'switch.salle_a_manger': 'sam', 'light.lampe_couloir_white': 'couloir',
-  'light.lampe_couloir_rgb': 'anneau', 'switch.chambre_a_couche': 'chambre', 'light.chambre_baylassan': 'baylassan' };
+// seulement les lampes qui ont plus que marche/arrêt (les prises Salon, Salle à manger, Chambre : pas de fiche)
+const MM_LAMPE = { 'light.lampe_couloir_white': 'couloir', 'light.lampe_couloir_rgb': 'anneau', 'light.chambre_baylassan': 'baylassan' };
 const MM_COULEURS = ['#FF4D4D', '#FF9F43', '#FFD93D', '#3DDC84', '#4C8DFF', '#B86BFF', '#FF5FA2', '#FFFFFF'];
 const MM_BLANCS = [['Chaud', 2700], ['Neutre', 4000], ['Froid', 6500]];
 const mmGet = async (p) => (await fetch('/mm/' + p, { headers: PANEL_HEADERS, cache: 'no-store' })).json();
@@ -1916,8 +1916,9 @@ async function mmFiche(id, nom) {
     const parts = [h('div', 'mm-f-ligne', haut, ferme), bouton];
     if (dim) {
       const r = document.createElement('input'); r.type = 'range'; r.min = 1; r.max = 100; r.value = l.bri || 1; r.className = 'mm-f-lumi';
+      const rem = () => r.style.setProperty('--p', `${((r.value - 1) / 99) * 100}%`); rem();
       const v = h('span', 'mm-f-val', `${r.value} %`);
-      r.oninput = () => { v.textContent = `${r.value} %`; };
+      r.oninput = () => { v.textContent = `${r.value} %`; rem(); };
       r.onchange = () => { l.on = true; l.bri = +r.value; mmCmd({ action: 'lumi', id, pct: +r.value }); dessine(); };
       parts.push(h('div', 'mm-f-titre', 'Luminosité'), h('div', 'mm-f-ligne', r, v));
       const pr = h('div', 'mm-f-choix');

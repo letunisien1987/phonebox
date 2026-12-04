@@ -89,3 +89,6 @@ body::before { display: none !important; }
 .mm-f-puce { background: #25252A; color: #F4F4F5; border: 0; border-radius: 14px; padding: 8px 14px; font-size: 13px; }
 .mm-f-puce.on { background: #F5B544; color: #1C1407; }
 .mm-f-rond { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #2A2A2F; }
+
+.mm-f-lumi::-webkit-slider-runnable-track { height: 6px !important; background: linear-gradient(to right, #F5B544 var(--p, 0%), #2A2A2F var(--p, 0%)) !important; }
+.mm-f-lumi::-webkit-slider-thumb { background: #F5B544 !important; margin-top: -5px !important; }
