@@ -507,7 +507,7 @@ class MainActivity : Activity(), SensorEventListener {
                 if (url.host == ASSET_HOST && url.path?.startsWith("/agent/") == true)
                     return if (fromPanel(request)) proxy(request) else FORBIDDEN()
                 // version Ma Maison : fiche lampe (appui long) -> pont Ma Maison sur pve, état et commandes seulement
-                if (url.host == ASSET_HOST && (url.path == "/mm/etat" || url.path == "/mm/cmd"))
+                if (url.host == ASSET_HOST && (url.path == "/mm/etat" || url.path == "/mm/annee" || url.path == "/mm/cmd"))
                     return if (fromPanel(request)) mmProxy(url) else FORBIDDEN()
                 // Require the panel header so sandboxed frames cannot probe installed apps through image loads.
                 if (url.host == ASSET_HOST && url.path?.startsWith("/phoneicons/") == true &&

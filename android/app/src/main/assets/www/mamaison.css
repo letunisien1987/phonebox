@@ -92,3 +92,8 @@ body::before { display: none !important; }
 
 .mm-f-lumi::-webkit-slider-runnable-track { height: 6px !important; background: linear-gradient(to right, #F5B544 var(--p, 0%), #2A2A2F var(--p, 0%)) !important; }
 .mm-f-lumi::-webkit-slider-thumb { background: #F5B544 !important; margin-top: -5px !important; }
+
+/* iqama à côté de l'adhan (comme Mawaqit) */
+.pt-row { align-items: baseline; }
+.pt-iq { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8em; min-width: 3.2em; text-align: right; margin-left: 10px; direction: ltr; }
+.pt-row.now .pt-iq { color: var(--mm-on); }

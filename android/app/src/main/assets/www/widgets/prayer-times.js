@@ -129,21 +129,34 @@ function highLatPortion(rule, angle) {
  * Returns `{ fajr, sunrise, dhuhr, asr, maghrib, isha, estimated }` where `estimated` is true
  * during polar day or polar night when the sun never rises or sets.
  */
-// ---- version Ma Maison : horaires de la mosquée (Mawaqit, via le pont) au lieu du calcul astronomique ----
-const MM_SEM = {};
-let mmMosquee = '', mmCharge = 0;
+// ---- version Ma Maison : horaires de la mosquée (Mawaqit) pour toute l'année, gardés sur la tablette ----
+// Le pont Ma Maison (/annee) donne 1 an d'adhan + iqama. La tablette garde la copie (marche sans réseau)
+// et la redemande chaque nuit après 3 h ; elle ne la remplace que si la mosquée a changé quelque chose (version).
+let MM_AN = null, mmDemande = 0;
+try { MM_AN = JSON.parse(localStorage.getItem('mm-annee') || 'null'); } catch { MM_AN = null; }
+const MM_SEM = { get length() { return MM_AN ? MM_AN.version : ''; } };
+let mmMosquee = MM_AN?.mosquee || '';
 function mmCharger() {
-  if (Date.now() - mmCharge < 30 * 60 * 1000) return;
-  mmCharge = Date.now();
-  fetch('/mm/etat', { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).then((e) => {
-    const p = e.prieres || {};
-    mmMosquee = p.mosquee || '';
-    for (const j of p.semaine || []) if (j.d && j.t) MM_SEM[j.d] = j.t;
-  }).catch(() => { mmCharge = 0; });
+  const now = new Date(), jour = now.toDateString();
+  const aJour = MM_AN && MM_AN.verifie === jour;
+  const nuitPassee = now.getHours() >= 3;
+  if ((aJour || (MM_AN && !nuitPassee && MM_AN.verifie)) && MM_AN.jours) return;
+  if (Date.now() - mmDemande < 15 * 60 * 1000) return;
+  mmDemande = Date.now();
+  fetch('/mm/annee', { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).then((a) => {
+    if (!a || !a.jours || !Object.keys(a.jours).length) return;
+    if (!MM_AN || MM_AN.version !== a.version || !MM_AN.jours[Object.keys(a.jours)[0]]) MM_AN = a;
+    MM_AN.verifie = jour;
+    mmMosquee = MM_AN.mosquee || '';
+    try { localStorage.setItem('mm-annee', JSON.stringify(MM_AN)); } catch {}
+  }).catch(() => {});
 }
+function mmCle(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+function mmIqama(date, key) { return MM_AN?.jours?.[mmCle(date)]?.iq?.[key] || ''; }
 function mmJour(date) {
-  const k = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  const t = MM_SEM[k];
+  const t = MM_AN?.jours?.[mmCle(date)];
   if (!t) return null;
   const at = (hm) => { const [hh, mi] = String(hm || '0:0').split(':').map(Number); return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hh, mi, 0); };
   return { fajr: at(t.fajr), sunrise: at(t.shuruq), dhuhr: at(t.dhuhr), asr: at(t.asr), maghrib: at(t.maghrib), isha: at(t.isha), estimated: false };
@@ -381,7 +394,7 @@ W['prayer-times'] = {
         const dayKey = [
           now.getFullYear(), now.getMonth(), now.getDate(), tzOffset,
           loc.coords.lat, loc.coords.lon, calcOpts.method, calcOpts.asr, calcOpts.highLat,
-          cfg.display && cfg.display.hour12 ? '12' : '24', Object.keys(MM_SEM).length,
+          cfg.display && cfg.display.hour12 ? '12' : '24', MM_SEM.length,
         ].join(':');
 
         const info = nextPrayer(now, loc.coords.lat, loc.coords.lon, calcOpts);
@@ -395,6 +408,10 @@ W['prayer-times'] = {
           for (let i = 0; i < keys.length; i++) {
             const key = keys[i][0];
             rows[key].timeEl.textContent = prefix + fmtHM(info.today[key]);
+            if (opts.mosquee) {
+              if (!rows[key].iqEl) { rows[key].iqEl = h('span', 'pt-iq'); rows[key].row.append(rows[key].iqEl); }
+              rows[key].iqEl.textContent = key === 'sunrise' ? '' : mmIqama(now, key);
+            }
           }
         }
 
