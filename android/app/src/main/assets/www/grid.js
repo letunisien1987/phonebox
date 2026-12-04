@@ -34,7 +34,8 @@ export function gridForViewport(width, height, { tabletRows = false } = {}) {
   if (!tablet) return { cols: PHONE_COLS, rows: PHONE_ROWS, tablet: false, portrait: false };
   const aspect = Math.max(1, w - PAD_X) / Math.max(1, h - PAD_Y);
   if (aspect >= PHONE_ASPECT * 0.92) return { cols: PHONE_COLS, rows: PHONE_ROWS, tablet: false, portrait: false };
-  const rows = Math.max(PHONE_ROWS, Math.min(MAX_ROWS, Math.round(PHONE_ROWS * PHONE_ASPECT / aspect)));
+  // version Ma Maison : un tiers de lignes en plus sur une tablette (1280x800 : 12 au lieu de 9), widgets plus fins
+  const rows = Math.max(PHONE_ROWS, Math.min(MAX_ROWS, Math.round(PHONE_ROWS * PHONE_ASPECT / aspect * 4 / 3)));
   return { cols: PHONE_COLS, rows, tablet: rows > PHONE_ROWS, portrait: false };
 }
 

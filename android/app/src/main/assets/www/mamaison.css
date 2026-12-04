@@ -33,6 +33,7 @@ body::before { display: none !important; }
 .ha-tile.on { background: var(--mm-on) !important; border-color: var(--mm-on) !important; }
 .ha-tile.on .ha-name, .ha-tile.on .ha-state, .ha-tile.on .ha-ico, .ha-tile.on svg { color: var(--mm-onink) !important; stroke: var(--mm-onink); }
 .ha-tile.gone { opacity: .4; }
+.ha-tile.busy { opacity: 1 !important; }
 
 /* barre de pages à gauche : sélection en pastille grise, icônes au trait grises */
 #dots.pagebar .dot { color: var(--muted); }

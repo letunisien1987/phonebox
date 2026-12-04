@@ -1933,12 +1933,20 @@ W.ha = {
     const toggle = async (e) => {
       if (busy.has(e.id)) return; // a second tap while a toggle is in flight would flip the light back
       haptic();
-      busy.add(e.id); render(true);
+      // version Ma Maison : la tuile change tout de suite (comme Ma Maison), HA confirme ensuite
+      busy.add(e.id);
+      const avant = e.state;
+      const ent = (data?.entities || []).find((x) => x.id === e.id);
+      if (ent) ent.state = HA_ACTIVE.has(ent.state) ? 'off' : 'on';
+      render(true);
+      let ok = true;
       try {
         const r = await fetch(`${API}/ha/toggle/${encodeURIComponent(e.id)}`, { method: 'POST', cache: 'no-store', headers: PANEL_HEADERS });
-        if (!r.ok) toast((await r.json().catch(() => ({}))).error || tp('Could not switch it'), 'err');
-      } catch (_) { toast(t('panel.pcNoAnswer'), 'err'); }
-      setTimeout(async () => { await load(); busy.delete(e.id); render(true); }, 700);
+        if (!r.ok) { ok = false; toast((await r.json().catch(() => ({}))).error || tp('Could not switch it'), 'err'); }
+      } catch (_) { ok = false; toast(t('panel.pcNoAnswer'), 'err'); }
+      if (!ok && ent) ent.state = avant;
+      busy.delete(e.id); render(true);
+      setTimeout(async () => { await load(); render(true); }, 1500);
     };
     const render = (force = false) => {
       const key = JSON.stringify([data, [...busy]]);
@@ -1960,7 +1968,7 @@ W.ha = {
         return tile;
       }), ...(data.error ? [h('div', 'ha-err', icon('warn', 'm'), data.error)] : []));
     };
-    const tick = every(4000, async () => { await load(); render(); });
+    const tick = every(2000, async () => { await load(); render(); }); // Ma Maison : 2 s au lieu de 4 s
     return { update: () => { tick(); render(); } };
   },
 };
