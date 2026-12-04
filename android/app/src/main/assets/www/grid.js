@@ -9,7 +9,7 @@ export const PHONE_ROWS = 6;
 /** Editor canvas, and the grid inside a 780×360 phone after the page padding. */
 export const PHONE_ASPECT = 752 / 333;
 /** Android's tablet breakpoint (sw600dp). CSS pixels on the WebView match dp. */
-export const TABLET_MIN_PX = 600;
+export const TABLET_MIN_PX = 500; // version Ma Maison : la murale (1280x800, densité 1,5) fait 533 px de haut
 /** Tallest grid a page can be saved as. Taller than this, the cells turn into strips. */
 export const MAX_ROWS = 18;
 /** .page padding in style.css: 14px each side, 10px top, 17px bottom. Safe areas are extra on notched phones. */
