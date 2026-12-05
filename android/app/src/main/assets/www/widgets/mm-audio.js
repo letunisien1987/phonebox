@@ -22,6 +22,7 @@ export function hautParleurs(box, etat, auChangement) {
   const info = (e, id) => (e.sonos || {})[id] || (e.google || {})[id] || {};
   const api = {
     coches: () => coches,
+    prend(l) { coches = l.slice(); touche = 0; api.dessine(); },
     dessine() {
       const e = etat(); if (!e) return;
       if (!coches) coches = (e.selection || []).slice();
@@ -41,10 +42,12 @@ export function hautParleurs(box, etat, auChangement) {
         vol.style.setProperty('--p', (i.vol ?? 0) + '%');
         const val = h('span', 'qr-vv', (i.vol ?? '–') + ' %');
         let tm = null;
-        vol.oninput = () => { touche = Date.now(); val.textContent = vol.value + ' %'; vol.style.setProperty('--p', vol.value + '%');
+        const envoie = () => { touche = Date.now(); val.textContent = vol.value + ' %'; vol.style.setProperty('--p', vol.value + '%');
           clearTimeout(tm); tm = setTimeout(() => mmCmd({ action: 'volume', enceintes: [id], pct: +vol.value }), 250); };
+        vol.oninput = envoie;
+        const pm = (d, t) => { const b = h('button', 'qr-pm', t); b.onclick = () => { vol.value = Math.max(0, Math.min(100, +vol.value + d)); envoie(); }; return b; };
         const ici = i.station || i.titre || '';
-        return h('div', 'qr-hp-c' + (on ? ' on' : '') + (i.dispo === false ? ' off' : ''), nom, h('div', 'qr-hp-v', vol, val),
+        return h('div', 'qr-hp-c' + (on ? ' on' : '') + (i.dispo === false ? ' off' : ''), nom, h('div', 'qr-hp-v', pm(-5, '−'), vol, pm(5, '+'), val),
           h('div', 'qr-hp-e', i.dispo === false ? 'Hors ligne' : i.etat === 'playing' ? (ici || 'En lecture') : 'Libre'));
       }));
     },
@@ -55,3 +58,32 @@ export function hautParleurs(box, etat, auChangement) {
 // photo de pochette d'un récitant (assets de l'appli, hors ligne)
 export const recitPhoto = (id) => 'mm-recit/' + String(id || '').toLowerCase().replace(/ /g, '-') + '.jpg';
 export const pochette = (id, ar, cls = '') => { const p = h('div', 'pch ' + cls); const im = h('img'); im.src = recitPhoto(id); im.onerror = () => { im.remove(); p.classList.add('sans'); }; p.append(im, h('span', 'pch-ar qr-ar', ar || '')); return p; };
+
+// Avant de lancer : demander sur quels haut-parleurs. Rend la liste choisie, ou null si annulé.
+export function choisirHp(e, titre, deja) {
+  return new Promise((ok) => {
+    const v = e?.enceintes_vis || {}, ids = [...(v.principales || []), ...(v.autres || [])];
+    let sel = (deja && deja.length ? deja : (e?.selection || [])).filter((x) => ids.includes(x));
+    const info = (id) => (e.sonos || {})[id] || (e.google || {})[id] || {};
+    const fond = h('div', 'hpc-fond'), boite = h('div', 'hpc');
+    const liste = h('div', 'hpc-liste');
+    const lancer = h('button', 'hpc-go', 'Lancer');
+    const ferme = (r) => { fond.remove(); ok(r); };
+    const dessine = () => {
+      liste.replaceChildren(...ids.map((id) => {
+        const i = info(id), on = sel.includes(id);
+        const b = h('button', 'hpc-e' + (on ? ' on' : '') + (i.dispo === false ? ' off' : ''), h('span', 'qr-coche'), h('span', 'hpc-n', ENC_NOM[id] || id),
+          h('span', 'hpc-s', i.dispo === false ? 'Hors ligne' : i.etat === 'playing' ? (i.station || i.titre || 'En lecture') : 'Libre'));
+        b.onclick = () => { sel = on ? sel.filter((x) => x !== id) : [...sel, id]; dessine(); };
+        return b;
+      }));
+      lancer.disabled = !sel.length;
+    };
+    const annule = h('button', 'hpc-an', 'Annuler');
+    annule.onclick = () => ferme(null);
+    lancer.onclick = () => { if (sel.length) { mmCmd({ action: 'destination', enceintes: sel }); ferme(sel); } };
+    fond.onclick = (ev) => { if (ev.target === fond) ferme(null); };
+    boite.append(h('div', 'hpc-t', 'Sur quels haut-parleurs ?'), h('div', 'hpc-q' + (/[\u0600-\u06FF]/.test(titre || '') ? ' qr-ar' : ''), titre || ''), liste, h('div', 'hpc-b', annule, lancer));
+    fond.append(boite); document.body.append(fond); dessine();
+  });
+}

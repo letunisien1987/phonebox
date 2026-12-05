@@ -4,7 +4,7 @@
 import { h } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
-import { mmEtat, mmGet, mmCmd, ico, hautParleurs, ENC_NOM, pochette, recitPhoto } from './mm-audio.js';
+import { mmEtat, mmGet, mmCmd, ico, hautParleurs, ENC_NOM, pochette, recitPhoto, choisirHp } from './mm-audio.js';
 
 const yti = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
@@ -91,7 +91,7 @@ W.mmmedia = {
       liste.className = 'md-liste md-l-' + src;
       if (src === 'radio') {
         liste.replaceChildren(...stations.map((s) => tuile('/mm' + s.logo, s.nom, s.nom_ar, n?.type === 'radio' && n.station.nom === s.nom,
-          () => { mmCmd({ action: 'station', nom: s.nom, enceintes: coches() }); setTimeout(tick, 1500); })));
+          async () => { const ch = await choisirHp(e, s.nom, coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'station', nom: s.nom, enceintes: ch }); setTimeout(tick, 1500); })));
       } else if (src === 'coran') {
         const c = e?.coran || {};
         liste.replaceChildren(...(c.recitateurs || []).map((r) => {
@@ -105,7 +105,7 @@ W.mmmedia = {
         }));
         const enCours = (e?.youtube || {}).en_cours?.id;
         liste.replaceChildren(chips, ...(ytListe || []).map((v, i) => tuile(yti(v.id), v.titre, v.chaine, enCours === v.id,
-          () => { mmCmd({ action: 'youtube', cmd: 'jouer', file: ytListe, index: i, enceintes: coches(), source: { type: ytTitre === 'Récents' ? 'historique' : 'resultats', nom: ytTitre } }); setTimeout(tick, 2500); }, 'yt')));
+          async () => { const ch = await choisirHp(e, v.titre, coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'youtube', cmd: 'jouer', file: ytListe, index: i, enceintes: ch, source: { type: ytTitre === 'Récents' ? 'historique' : 'resultats', nom: ytTitre } }); setTimeout(tick, 2500); }, 'yt')));
         if (!ytListe) liste.append(h('div', 'md-vide', 'Chargement…'));
       }
     };

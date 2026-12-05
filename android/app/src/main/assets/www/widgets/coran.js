@@ -2,7 +2,7 @@
 // Toucher une sourate = lecture à partir de celle-ci (puis la suite, comme un album). La lecture, la file, les enceintes
 // et le suivi restent dans le pont Ma Maison (coran_pont.py) : ce widget ne fait que choisir et commander.
 import { h } from '../main.js';
-import { mmEtat, mmCmd, ico, hautParleurs, pochette, recitPhoto } from './mm-audio.js';
+import { mmEtat, mmCmd, ico, hautParleurs, pochette, recitPhoto, choisirHp } from './mm-audio.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
@@ -18,7 +18,7 @@ W.coran = {
       if (c?.actif && !c.pause && c.en_cours) mmCmd({ action: 'coran', cmd: 'jouer', recitateur: c.recitateur, enceintes: coches, sourates: (c.file || []).slice(c.index || 0) });
     });
     const dessineHp = () => hpa.dessine();
-    const joue = (rec, n) => { mmCmd({ action: 'coran', cmd: 'jouer', recitateur: rec, enceintes: hpa.coches() || undefined, sourates: Array.from({ length: 115 - n }, (_, i) => n + i) }); if (c) { c.actif = true; c.pause = false; c.recitateur = rec; c.en_cours = { n, nom_ar: NOMS[n - 1] }; } dessine(); };
+    const joue = async (rec, n) => { const ch = await choisirHp(e, n === 1 && false ? '' : (NOMS[n - 1] || ''), hpa.coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'coran', cmd: 'jouer', recitateur: rec, enceintes: ch, sourates: Array.from({ length: 115 - n }, (_, i) => n + i) }); if (c) { c.actif = true; c.pause = false; c.recitateur = rec; c.en_cours = { n, nom_ar: NOMS[n - 1] }; } dessine(); };
     const dessine = () => {
       const recs = c?.recitateurs || [];
       const enCours = c?.actif ? c.en_cours : null;

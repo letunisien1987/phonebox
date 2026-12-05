@@ -206,3 +206,28 @@ body::before { display: none !important; }
 .md-art img[src^="mm-recit/"] { object-fit: cover; }
 
 .pch > .pch-ar, .qr-pochette.pch > .pch-ar { position: absolute !important; inset: auto 0 0 0 !important; display: block !important; height: auto !important; margin: 0 !important; color: #fff !important; font-size: .95em !important; line-height: 1.3 !important; padding: 28px 6px 8px !important; background: linear-gradient(transparent, rgba(0,0,0,.88)) !important; }
+
+/* volume : moins / plus de part et d'autre du curseur */
+.qr-pm { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 0; background: var(--mm-off); color: var(--text); font-size: 1.3em; line-height: 1; padding: 0; }
+.qr-pm:active { background: var(--mm-on); color: var(--mm-onink); }
+.qr-hp-v { gap: 6px; }
+.qr-vv { width: 38px; }
+/* choix des haut-parleurs avant de lancer */
+.hpc-fond { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+.hpc { background: #18181B; border-radius: 22px; padding: 22px; width: 560px; max-width: 90vw; display: flex; flex-direction: column; gap: 14px; }
+.hpc-t { font-size: 1.3em; font-weight: 600; }
+.hpc-q { color: var(--mm-on); font-size: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hpc-q.qr-ar { direction: rtl; text-align: right; font-size: 1.4em; }
+.hpc-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hpc-e { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; background: #25252A; border: 2px solid transparent; border-radius: 16px; padding: 12px 14px; color: var(--muted); }
+.hpc-e .qr-coche { grid-row: 1 / 3; }
+.hpc-n { font-size: 1.1em; font-weight: 600; }
+.hpc-s { font-size: .8em; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hpc-e.on { color: var(--text); border-color: var(--mm-on); }
+.hpc-e.on .qr-coche { background: var(--mm-on); border-color: var(--mm-on); box-shadow: inset 0 0 0 3px #25252A; }
+.hpc-e.off { opacity: .45; }
+.hpc-b { display: flex; gap: 10px; justify-content: flex-end; }
+.hpc-an, .hpc-go { border: 0; border-radius: 14px; padding: 12px 26px; font-size: 1.05em; font-weight: 600; }
+.hpc-an { background: #25252A; color: var(--text); }
+.hpc-go { background: var(--mm-on); color: var(--mm-onink); }
+.hpc-go:disabled { opacity: .4; }
