@@ -2,7 +2,7 @@
 // Toucher une sourate = lecture à partir de celle-ci (puis la suite, comme un album). La lecture, la file, les enceintes
 // et le suivi restent dans le pont Ma Maison (coran_pont.py) : ce widget ne fait que choisir et commander.
 import { h } from '../main.js';
-import { mmEtat, mmCmd, ico, hautParleurs } from './mm-audio.js';
+import { mmEtat, mmCmd, ico, hautParleurs, pochette, recitPhoto } from './mm-audio.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
@@ -28,7 +28,7 @@ W.coran = {
         const g = h('div', 'qr-albums');
         for (const r of recs) {
           const a = h('button', 'qr-album' + (c?.recitateur === r.id ? ' choisi' : ''),
-            h('div', 'qr-pochette', h('span', 'qr-ar', r.ar)), h('div', 'qr-sous', c?.actif && c.recitateur === r.id && enCours ? 'En lecture · ' + enCours.nom_ar : r.id));
+            pochette(r.id, r.ar, 'qr-pochette'), h('div', 'qr-sous', c?.actif && c.recitateur === r.id && enCours ? 'En lecture · ' + enCours.nom_ar : r.id));
           a.onclick = () => { album = r; dessine(); };
           g.append(a);
         }
@@ -36,7 +36,7 @@ W.coran = {
       } else {
         const ret = h('button', 'qr-ret', ico('retour'), 'Récitants'); ret.onclick = () => { album = null; dessine(); };
         const tout = h('button', 'qr-tout', 'Tout le Coran'); tout.onclick = () => joue(album.id, 1);
-        corps.append(h('div', 'qr-tete', ret, h('div', 'qr-nom qr-ar', album.ar), tout));
+        corps.append(h('div', 'qr-tete', ret, pochette(album.id, '', 'qr-mini'), h('div', 'qr-nom qr-ar', album.ar), tout));
         const l = h('div', 'qr-liste');
         NOMS.forEach((nom, i) => {
           const n = i + 1, ici = enCours && c.recitateur === album.id && enCours.n === n;
@@ -50,7 +50,7 @@ W.coran = {
       const recAr = (recs.find((r) => r.id === c?.recitateur) || {}).ar || '';
       const btn = (k, f, cls = '') => { const b = h('button', 'qr-b ' + cls, ico(k)); b.onclick = f; return b; };
       barre.replaceChildren(
-        h('div', 'qr-info', h('div', 'qr-cour' + (enCours ? ' qr-ar' : ''), enCours ? enCours.nom_ar : 'Rien en lecture'), h('div', 'qr-rec qr-ar', enCours ? recAr : '')),
+        (enCours ? pochette(c.recitateur, '', 'qr-mini') : ''), h('div', 'qr-info', h('div', 'qr-cour' + (enCours ? ' qr-ar' : ''), enCours ? enCours.nom_ar : 'Rien en lecture'), h('div', 'qr-rec qr-ar', enCours ? recAr : '')),
         btn('prec', () => mmCmd({ action: 'coran', cmd: 'precedente' })),
         c?.actif && !c.pause
           ? btn('pause', () => { mmCmd({ action: 'coran', cmd: 'pause' }); c.pause = true; dessine(); }, 'grand')

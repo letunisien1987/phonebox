@@ -51,3 +51,7 @@ export function hautParleurs(box, etat, auChangement) {
   };
   return api;
 }
+
+// photo de pochette d'un récitant (assets de l'appli, hors ligne)
+export const recitPhoto = (id) => 'mm-recit/' + String(id || '').toLowerCase().replace(/ /g, '-') + '.jpg';
+export const pochette = (id, ar, cls = '') => { const p = h('div', 'pch ' + cls); const im = h('img'); im.src = recitPhoto(id); im.onerror = () => { im.remove(); p.classList.add('sans'); }; p.append(im, h('span', 'pch-ar qr-ar', ar || '')); return p; };

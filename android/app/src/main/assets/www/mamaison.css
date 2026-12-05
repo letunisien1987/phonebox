@@ -194,3 +194,13 @@ body::before { display: none !important; }
 .md-chip { background: var(--card); color: var(--muted); border: 0; border-radius: 999px; padding: 6px 14px; }
 .md-chip.on { background: var(--mm-off); color: var(--text); }
 .md-vide { grid-column: 1 / -1; color: var(--muted); padding: 20px; text-align: center; }
+
+/* pochettes des récitants : vraie photo, nom en arabe sur un fondu noir */
+.pch { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: linear-gradient(160deg, #26262B, #121214); padding: 0 !important; display: block !important; }
+.pch img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pch-ar { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 6px 8px; background: linear-gradient(transparent, rgba(0,0,0,.85)); color: #fff; text-align: center; font-size: 1.05em; line-height: 1.35; }
+.pch.sans .pch-ar { position: static; display: flex; height: 100%; align-items: center; justify-content: center; background: none; color: var(--mm-on); }
+.pch-ar:empty { display: none; }
+.qr-mini { width: 56px; height: 56px; flex-shrink: 0; border-radius: 10px; }
+.md-pch .pch-ar { font-size: .85em; padding: 18px 4px 6px; }
+.md-art img[src^="mm-recit/"] { object-fit: cover; }

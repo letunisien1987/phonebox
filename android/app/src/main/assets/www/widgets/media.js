@@ -4,7 +4,7 @@
 import { h } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
-import { mmEtat, mmGet, mmCmd, ico, hautParleurs, ENC_NOM } from './mm-audio.js';
+import { mmEtat, mmGet, mmCmd, ico, hautParleurs, ENC_NOM, pochette, recitPhoto } from './mm-audio.js';
 
 const yti = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
@@ -31,7 +31,7 @@ W.mmmedia = {
     const maintenant = () => {
       if (!e) return null;
       const c = e.coran || {}, y = e.youtube || {};
-      if (c.actif && c.en_cours) return { type: 'coran', pause: !!c.pause, titre: c.en_cours.nom_ar, sous: ((c.recitateurs || []).find((r) => r.id === c.recitateur) || {}).ar || c.recitateur, ar: true };
+      if (c.actif && c.en_cours) return { type: 'coran', pause: !!c.pause, titre: c.en_cours.nom_ar, sous: ((c.recitateurs || []).find((r) => r.id === c.recitateur) || {}).ar || c.recitateur, ar: true, img: recitPhoto(c.recitateur) };
       if (y.actif && y.en_cours) return { type: 'yt', pause: info(coches()[0]).etat !== 'playing', titre: y.en_cours.titre, sous: y.en_cours.chaine || 'YouTube', img: yti(y.en_cours.id) };
       for (const id of coches()) {
         const i = info(id);
@@ -95,7 +95,7 @@ W.mmmedia = {
       } else if (src === 'coran') {
         const c = e?.coran || {};
         liste.replaceChildren(...(c.recitateurs || []).map((r) => {
-          const b = h('button', 'md-t' + (c.actif && c.recitateur === r.id ? ' on' : ''), h('div', 'md-t-img md-t-ar', h('span', 'qr-ar', r.ar)), h('div', 'md-t-n', r.id));
+          const b = h('button', 'md-t' + (c.actif && c.recitateur === r.id ? ' on' : ''), pochette(r.id, r.ar, 'md-t-img md-pch'), h('div', 'md-t-n', r.id));
           b.onclick = () => { sessionStorage.setItem('mm-album', r.id); window.dispatchEvent(new CustomEvent('mm-goto', { detail: 'mm-quran' })); };
           return b;
         }));
