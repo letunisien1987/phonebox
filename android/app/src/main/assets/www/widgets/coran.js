@@ -18,7 +18,26 @@ W.coran = {
       if (c?.actif && !c.pause && c.en_cours) mmCmd({ action: 'coran', cmd: 'jouer', recitateur: c.recitateur, enceintes: coches, sourates: (c.file || []).slice(c.index || 0) });
     });
     const dessineHp = () => hpa.dessine();
-    const joue = async (rec, n) => { const ch = await choisirHp(e, n === 1 && false ? '' : (NOMS[n - 1] || ''), hpa.coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'coran', cmd: 'jouer', recitateur: rec, enceintes: ch, sourates: Array.from({ length: 115 - n }, (_, i) => n + i) }); if (c) { c.actif = true; c.pause = false; c.recitateur = rec; c.en_cours = { n, nom_ar: NOMS[n - 1] }; } dessine(); };
+    // Mémoire par récitant (comme les applis de Coran) : sa file et la sourate où on s'est arrêté.
+    const MEMO = 'mm-coran-memo';
+    const memo = () => { try { return JSON.parse(localStorage.getItem(MEMO)) || {}; } catch { return {}; } };
+    const retiens = () => {
+      if (!c?.actif || !c.en_cours || !c.recitateur) return;
+      const m = memo(), file = c.file || [], index = Math.max(0, file.indexOf(c.en_cours.n));
+      const v = { n: c.en_cours.n, file, index, alea: file.length > 1 && file.some((x, k) => k && x !== file[k - 1] + 1) };
+      if (JSON.stringify(m[c.recitateur]) === JSON.stringify(v)) return;
+      m[c.recitateur] = v; m._dernier = c.recitateur; localStorage.setItem(MEMO, JSON.stringify(m));
+    };
+    const lance = async (rec, file, index = 0) => {
+      const ch = await choisirHp(e, NOMS[file[index] - 1] || '', hpa.coches()); if (!ch) return;
+      hpa.prend(ch);
+      mmCmd({ action: 'coran', cmd: 'jouer', recitateur: rec, enceintes: ch, sourates: file, index });
+      if (c) { c.actif = true; c.pause = false; c.recitateur = rec; c.file = file; c.index = index; c.en_cours = { n: file[index], nom_ar: NOMS[file[index] - 1] }; }
+      sig = ''; dessine(); setTimeout(tick, 1500);
+    };
+    const joue = (rec, n) => lance(rec, Array.from({ length: 115 - n }, (_, i) => n + i));
+    const continuer = (rec) => { const m = memo()[rec]; if (m?.file?.length) lance(rec, m.file, Math.min(m.index, m.file.length - 1)); else joue(rec, 1); };
+    const aleatoire = (rec) => { const l = Array.from({ length: 114 }, (_, i) => i + 1); for (let i = l.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [l[i], l[k]] = [l[k], l[i]]; } lance(rec, l); };
     const dessine = () => {
       const recs = c?.recitateurs || [];
       const enCours = c?.actif ? c.en_cours : null;
@@ -28,15 +47,20 @@ W.coran = {
         const g = h('div', 'qr-albums');
         for (const r of recs) {
           const a = h('button', 'qr-album' + (c?.recitateur === r.id ? ' choisi' : ''),
-            pochette(r.id, r.ar, 'qr-pochette'), h('div', 'qr-sous', c?.actif && c.recitateur === r.id && enCours ? 'En lecture · ' + enCours.nom_ar : r.id));
+            pochette(r.id, r.ar, 'qr-pochette'), h('div', 'qr-sous', c?.actif && c.recitateur === r.id && enCours ? 'En lecture' : memo()[r.id] ? 'Reprendre' : r.id), memo()[r.id] && !(c?.actif && c.recitateur === r.id) ? h('div', 'qr-sous qr-ar qr-memo', NOMS[memo()[r.id].n - 1] || '') : (c?.actif && c.recitateur === r.id && enCours ? h('div', 'qr-sous qr-ar qr-memo', enCours.nom_ar) : ''));
           a.onclick = () => { album = r; dessine(); };
           g.append(a);
         }
         corps.append(g);
       } else {
         const ret = h('button', 'qr-ret', ico('retour'), 'Récitants'); ret.onclick = () => { album = null; dessine(); };
-        const tout = h('button', 'qr-tout', 'Tout le Coran'); tout.onclick = () => joue(album.id, 1);
-        corps.append(h('div', 'qr-tete', ret, pochette(album.id, '', 'qr-mini'), h('div', 'qr-nom qr-ar', album.ar), tout));
+        const m = memo()[album.id], rec = album.id;
+        const bt = (t, f, cls = '') => { const b = h('button', 'qr-tout ' + cls, t); b.onclick = f; return b; };
+        const actions = h('div', 'qr-actions',
+          m ? bt(h('span', null, 'Continuer · ', h('span', 'qr-ar', NOMS[m.n - 1] || '')), () => continuer(rec)) : '',
+          bt('Depuis le début', () => joue(rec, 1), m ? 'gris' : ''),
+          bt('Aléatoire', () => aleatoire(rec), 'gris'));
+        corps.append(h('div', 'qr-tete', ret, pochette(album.id, '', 'qr-mini'), h('div', 'qr-nom qr-ar', album.ar), actions));
         const l = h('div', 'qr-liste');
         NOMS.forEach((nom, i) => {
           const n = i + 1, ici = enCours && c.recitateur === album.id && enCours.n === n;
@@ -54,7 +78,7 @@ W.coran = {
         btn('prec', () => mmCmd({ action: 'coran', cmd: 'precedente' })),
         c?.actif && !c.pause
           ? btn('pause', () => { mmCmd({ action: 'coran', cmd: 'pause' }); c.pause = true; dessine(); }, 'grand')
-          : btn('play', () => { if (c?.pause) { mmCmd({ action: 'coran', cmd: 'reprendre' }); c.pause = false; c.actif = true; dessine(); } else if (album) joue(album.id, 1); }, 'grand'),
+          : btn('play', () => { if (c?.pause) { mmCmd({ action: 'coran', cmd: 'reprendre' }); c.pause = false; c.actif = true; dessine(); } else continuer(album?.id || memo()._dernier || (c?.recitateurs || [])[0]?.id); }, 'grand'),
         btn('suiv', () => mmCmd({ action: 'coran', cmd: 'suivante' })),
         btn('stop', () => { mmCmd({ action: 'coran', cmd: 'stop' }); if (c) c.actif = false; dessine(); }),
       );
@@ -64,6 +88,7 @@ W.coran = {
       try { e = await mmEtat(); c = e.coran || null; } catch { return false; }
       if (ouvreId && c?.recitateurs) { album = c.recitateurs.find((r) => r.id === ouvreId) || null; ouvreId = null; sig = ''; }
       const s = JSON.stringify([c?.actif, c?.pause, c?.recitateur, c?.en_cours?.n, (c?.recitateurs || []).length]);
+      retiens();
       if (s !== sig) { sig = s; dessine(); }
       dessineHp();
     }, 10000);

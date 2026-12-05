@@ -242,3 +242,8 @@ body::before { display: none !important; }
 .qr-pm { width: 22px !important; height: 26px !important; background: none !important; color: var(--muted) !important; font-size: 1.1em !important; font-weight: 300; border-radius: 6px !important; }
 .qr-pm:active { color: var(--mm-on) !important; background: none !important; }
 .qr-hp-v { gap: 4px !important; }
+
+.qr-actions { display: flex; gap: 8px; margin-left: auto; }
+.qr-tout.gris { background: var(--mm-off); color: var(--text); font-weight: 500; }
+.qr-tout .qr-ar { font-size: 1.05em; }
+.qr-memo { color: var(--mm-on) !important; font-size: .9em; }
