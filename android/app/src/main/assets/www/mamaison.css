@@ -237,3 +237,8 @@ body::before { display: none !important; }
 .qr-pm { width: 30px; height: 30px; font-size: 1.15em; }
 .qr-hp-v { gap: 8px; }
 .qr-hp-nom { padding-right: 52px; }
+
+/* moins / plus discrets : simple signe, sans pastille */
+.qr-pm { width: 22px !important; height: 26px !important; background: none !important; color: var(--muted) !important; font-size: 1.1em !important; font-weight: 300; border-radius: 6px !important; }
+.qr-pm:active { color: var(--mm-on) !important; background: none !important; }
+.qr-hp-v { gap: 4px !important; }

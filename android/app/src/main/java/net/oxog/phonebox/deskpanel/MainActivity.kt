@@ -745,7 +745,19 @@ class MainActivity : Activity(), SensorEventListener {
      */
     private var mouseAsFinger = false
 
+    // Ma Maison éteint l'écran sur batterie après 60 s sans toucher SA fenêtre : elle ne voit pas les touchers
+    // faits ici. On lui dit « quelqu'un est là » (même message que son test adb), au plus une fois toutes les 15 s.
+    private var mmDernierSignal = 0L
+    private fun mmReveil(e: MotionEvent) {
+        if (e.actionMasked != MotionEvent.ACTION_DOWN) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - mmDernierSignal < 15_000) return
+        mmDernierSignal = now
+        try { sendBroadcast(android.content.Intent("ch.elghoudi.mamaison.VISAGE_SIMULE").setPackage("ch.elghoudi.mamaison").putExtra("secondes", 90)) } catch (_: Exception) {}
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        mmReveil(event)
         if (Build.VERSION.SDK_INT < 23 || event.getToolType(0) != MotionEvent.TOOL_TYPE_MOUSE)
             return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN)
