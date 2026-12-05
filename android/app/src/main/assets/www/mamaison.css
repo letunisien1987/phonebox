@@ -138,7 +138,9 @@ body::before { display: none !important; }
 #dots.pagebar.pb-vertical .dot-ic svg, #dots.pagebar.pb-vertical .dot-ic .ico { width: 20px; height: 20px; }
 
 /* Coran : haut-parleurs (cocher + volume) */
-.qr-hp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.qr-hp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.qr-hp-c { min-width: 0; }
+.qr-hp-nom span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qr-hp-c { background: var(--card); border-radius: 16px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
 .qr-hp-c.off { opacity: .45; }
 .qr-hp-nom { background: none; border: 0; color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: .95em; text-align: left; }
