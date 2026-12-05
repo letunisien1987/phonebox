@@ -52,7 +52,7 @@ W.coran = {
       const recAr = (recs.find((r) => r.id === c?.recitateur) || {}).ar || '';
       const btn = (k, f, cls = '') => { const b = h('button', 'qr-b ' + cls, ico(k)); b.onclick = f; return b; };
       barre.replaceChildren(
-        h('div', 'qr-info', h('div', 'qr-cour qr-ar', enCours ? enCours.nom_ar : 'Rien en lecture'), h('div', 'qr-rec qr-ar', enCours ? recAr : '')),
+        h('div', 'qr-info', h('div', 'qr-cour' + (enCours ? ' qr-ar' : ''), enCours ? enCours.nom_ar : 'Rien en lecture'), h('div', 'qr-rec qr-ar', enCours ? recAr : '')),
         btn('prec', () => mmCmd({ action: 'coran', cmd: 'precedente' })),
         c?.actif && !c.pause
           ? btn('pause', () => { mmCmd({ action: 'coran', cmd: 'pause' }); c.pause = true; dessine(); }, 'grand')

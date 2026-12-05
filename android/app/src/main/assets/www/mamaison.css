@@ -100,7 +100,8 @@ body::before { display: none !important; }
 .pt-row.now .pt-iq { color: var(--mm-on); }
 
 /* Coran (bibliothèque : récitants = albums, sourates = titres) */
-.qr { display: flex; flex-direction: column; height: 100%; gap: 10px; }
+.qr { display: flex !important; flex-direction: column; align-items: stretch !important; justify-content: flex-start !important; width: 100%; height: 100%; gap: 10px; }
+.qr > * { width: 100%; }
 .qr-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .qr-ar { font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', serif; direction: rtl; }
 .qr-titre { color: var(--muted); font-size: .9em; }
@@ -115,7 +116,7 @@ body::before { display: none !important; }
 .qr-ret, .qr-tout { background: var(--card); color: var(--text); border: 0; border-radius: 12px; padding: 8px 14px; display: flex; align-items: center; gap: 4px; }
 .qr-ret svg { width: 20px; height: 20px; fill: currentColor; }
 .qr-tout { background: var(--mm-on); color: var(--mm-onink); font-weight: 600; }
-.qr-liste { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start; }
+.qr-liste { direction: rtl; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-content: start; }
 .qr-s { background: var(--card); color: var(--text); border: 0; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .qr-s.on { background: var(--mm-on); color: var(--mm-onink); }
 .qr-n { font-variant-numeric: tabular-nums; color: var(--dim); font-size: .8em; }
@@ -123,9 +124,15 @@ body::before { display: none !important; }
 .qr-sn { font-size: 1.1em; }
 .qr-barre { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 18px; padding: 8px 14px; }
 .qr-info { flex: 1; min-width: 0; }
-.qr-cour { font-size: 1.2em; text-align: left; }
+.qr-cour { font-size: 1.15em; text-align: left; color: var(--muted); }
+.qr-cour.qr-ar { font-size: 1.3em; color: var(--text); }
 .qr-rec { font-size: .85em; color: var(--muted); text-align: left; }
 .qr-b { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--mm-off); display: flex; align-items: center; justify-content: center; }
 .qr-b svg { width: 22px; height: 22px; fill: var(--text); }
 .qr-b.grand { width: 54px; height: 54px; background: var(--mm-on); }
 .qr-b.grand svg { fill: var(--mm-onink); }
+
+/* menu de gauche : 11 pages, les noms ne doivent plus être coupés */
+#dots.pagebar.pb-vertical .dot { min-height: 0; padding: 4px 3px; gap: 1px; flex-shrink: 0; }
+#dots.pagebar.pb-vertical .dot-nm { line-height: 1.25; overflow: visible; }
+#dots.pagebar.pb-vertical .dot-ic svg, #dots.pagebar.pb-vertical .dot-ic .ico { width: 20px; height: 20px; }
