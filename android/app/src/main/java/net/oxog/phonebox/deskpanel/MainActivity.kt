@@ -1230,6 +1230,16 @@ class MainActivity : Activity(), SensorEventListener {
          * The panel passes only the repository and number the agent reported, and the address is built here, so the
          * page can open nothing but a pull request on github.com.
          */
+        /** Ma Maison : appel vidéo vers un compte de la famille (Linphone, serveur appel.elghoudi.net) */
+        @JavascriptInterface
+        fun mmAppel(key: String, cible: String): Boolean {
+            if (!ok(key) || cible !in setOf("ahmed", "ibtissem", "parents")) return false
+            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("sip:$cible@appel.elghoudi.net")).setPackage("org.linphone")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runOnUiThread { try { startActivity(intent) } catch (_: Exception) { } }
+            return true
+        }
+
         @JavascriptInterface
         fun openGitHubPullRequest(key: String, repo: String, number: Int): Boolean {
             if (!ok(key) || number <= 0 || !gitHubRepo.matches(repo) || repo.endsWith("/.") || repo.endsWith("/..")) return false

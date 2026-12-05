@@ -2002,6 +2002,7 @@ W.label = {
     // Ma Maison : un « texte » « mm:coran » devient la page Coran (l'agent n'accepte que ses propres types de widget)
     if (o.text === 'mm:coran' && W.coran) return W.coran.create(box, ctx);
     if (o.text === 'mm:media' && W.mmmedia) return W.mmmedia.create(box, ctx);
+    if (o.text === 'mm:appel' && W.mmappel) return W.mmappel.create(box, ctx);
     box.append(h('div', 'lbl-t', o.text || ''));
     return {};
   },

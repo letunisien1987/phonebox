@@ -247,3 +247,12 @@ body::before { display: none !important; }
 .qr-tout.gris { background: var(--mm-off); color: var(--text); font-weight: 500; }
 .qr-tout .qr-ar { font-size: 1.05em; }
 .qr-memo { color: var(--mm-on) !important; font-size: .9em; }
+
+/* Ma Maison : page Appeler */
+.ap-page{display:flex;gap:28px;justify-content:center;align-items:center;height:100%;padding:24px;box-sizing:border-box}
+.ap-carte{flex:0 1 300px;height:min(100%,380px);background:#18181B;border:0;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:inherit;cursor:pointer}
+.ap-carte:active,.ap-carte.on{background:#F5B544;color:#0E0E10}
+.ap-photo{width:170px;height:170px;border-radius:50%;background:#25252A center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:600;color:#F5B544}
+.ap-nom{font-size:34px;font-weight:600}
+.ap-sous{font-size:17px;opacity:.65}
+.ap-msg{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:17px;color:#aaa}
