@@ -187,7 +187,7 @@ body::before { display: none !important; }
 .md-t-img.yt { aspect-ratio: 16 / 9; background: #000; }
 .md-t-img.yt img { object-fit: cover; }
 .md-t-ar { background: linear-gradient(160deg, #26262B, #121214); padding: 6px; }
-.md-t-ar .qr-ar { color: var(--mm-on); font-size: 1.15em; text-align: center; line-height: 1.5; }
+.md-t-ar .qr-ar { color: var(--mm-on); font-size: .95em; text-align: center; line-height: 1.5; }
 .md-t-n { margin-top: 6px; font-size: .85em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .md-t-s { font-size: .75em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .md-chips { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }

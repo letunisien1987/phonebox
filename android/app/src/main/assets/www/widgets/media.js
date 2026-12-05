@@ -95,8 +95,7 @@ W.mmmedia = {
       } else if (src === 'coran') {
         const c = e?.coran || {};
         liste.replaceChildren(...(c.recitateurs || []).map((r) => {
-          const b = h('button', 'md-t' + (c.actif && c.recitateur === r.id ? ' on' : ''), h('div', 'md-t-img md-t-ar', h('span', 'qr-ar', r.ar)), h('div', 'md-t-n', r.id),
-            h('div', 'md-t-s', 'Choisir une sourate'));
+          const b = h('button', 'md-t' + (c.actif && c.recitateur === r.id ? ' on' : ''), h('div', 'md-t-img md-t-ar', h('span', 'qr-ar', r.ar)), h('div', 'md-t-n', r.id));
           b.onclick = () => { sessionStorage.setItem('mm-album', r.id); window.dispatchEvent(new CustomEvent('mm-goto', { detail: 'mm-quran' })); };
           return b;
         }));
