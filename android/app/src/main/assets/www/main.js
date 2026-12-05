@@ -23,6 +23,7 @@ import './widgets/steam-library.js';
 import './widgets/lyrics.js';
 import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
+import './widgets/coran.js';
 import './widgets/slack.js';
 import './widgets/klipper.js';
 import './widgets/github-stars.js';

@@ -98,3 +98,34 @@ body::before { display: none !important; }
 .pt-row.mm-3col .pt-v { text-align: center; min-width: 3.2em; }
 .pt-iq { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85em; text-align: right; direction: ltr; white-space: nowrap; }
 .pt-row.now .pt-iq { color: var(--mm-on); }
+
+/* Coran (bibliothèque : récitants = albums, sourates = titres) */
+.qr { display: flex; flex-direction: column; height: 100%; gap: 10px; }
+.qr-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.qr-ar { font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', serif; direction: rtl; }
+.qr-titre { color: var(--muted); font-size: .9em; }
+.qr-albums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.qr-album { background: var(--card); border: 2px solid transparent; border-radius: 18px; padding: 10px; color: var(--text); text-align: center; }
+.qr-album.choisi { border-color: var(--mm-on); }
+.qr-pochette { aspect-ratio: 1; border-radius: 14px; background: linear-gradient(160deg, #26262B, #121214); display: flex; align-items: center; justify-content: center; padding: 8px; }
+.qr-pochette .qr-ar { font-size: 1.35em; line-height: 1.5; color: var(--mm-on); }
+.qr-sous { margin-top: 8px; font-size: .8em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qr-tete { display: flex; align-items: center; gap: 12px; }
+.qr-nom { flex: 1; text-align: center; font-size: 1.3em; color: var(--mm-on); }
+.qr-ret, .qr-tout { background: var(--card); color: var(--text); border: 0; border-radius: 12px; padding: 8px 14px; display: flex; align-items: center; gap: 4px; }
+.qr-ret svg { width: 20px; height: 20px; fill: currentColor; }
+.qr-tout { background: var(--mm-on); color: var(--mm-onink); font-weight: 600; }
+.qr-liste { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start; }
+.qr-s { background: var(--card); color: var(--text); border: 0; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.qr-s.on { background: var(--mm-on); color: var(--mm-onink); }
+.qr-n { font-variant-numeric: tabular-nums; color: var(--dim); font-size: .8em; }
+.qr-s.on .qr-n { color: var(--mm-onink); }
+.qr-sn { font-size: 1.1em; }
+.qr-barre { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 18px; padding: 8px 14px; }
+.qr-info { flex: 1; min-width: 0; }
+.qr-cour { font-size: 1.2em; text-align: left; }
+.qr-rec { font-size: .85em; color: var(--muted); text-align: left; }
+.qr-b { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--mm-off); display: flex; align-items: center; justify-content: center; }
+.qr-b svg { width: 22px; height: 22px; fill: var(--text); }
+.qr-b.grand { width: 54px; height: 54px; background: var(--mm-on); }
+.qr-b.grand svg { fill: var(--mm-onink); }
