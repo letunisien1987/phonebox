@@ -1996,8 +1996,11 @@ W.pagebuttons = {
 };
 
 W.label = {
-  bare: true, needs: [],
-  create(box, { o }) {
+  bare: true, needs: ['tick'],
+  create(box, ctx) {
+    const { o } = ctx;
+    // Ma Maison : un « texte » « mm:coran » devient la page Coran (l'agent n'accepte que ses propres types de widget)
+    if (o.text === 'mm:coran' && W.coran) return W.coran.create(box, ctx);
     box.append(h('div', 'lbl-t', o.text || ''));
     return {};
   },
