@@ -231,3 +231,9 @@ body::before { display: none !important; }
 .hpc-an { background: #25252A; color: var(--text); }
 .hpc-go { background: var(--mm-on); color: var(--mm-onink); }
 .hpc-go:disabled { opacity: .4; }
+
+.qr-hp-c { position: relative; }
+.qr-hp-c .qr-vv { position: absolute; top: 12px; right: 14px; width: auto; font-size: 1em; color: var(--text); }
+.qr-pm { width: 30px; height: 30px; font-size: 1.15em; }
+.qr-hp-v { gap: 8px; }
+.qr-hp-nom { padding-right: 52px; }
