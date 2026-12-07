@@ -1,5 +1,5 @@
 // Ma Maison : outils audio partagés (Coran, Média). Tout passe par le pont Ma Maison (/mm/...).
-import { h, PANEL_HEADERS } from '../main.js';
+import { h, PANEL_HEADERS, lastPress } from '../main.js';
 
 // mm81 : un seul état partagé par tous les widgets. Les appels rapprochés (< 700 ms) réutilisent la même réponse,
 // et le pont répond 204 (rien à recevoir ni à relire) quand rien d'affiché n'a changé depuis `cle` : les widgets
@@ -7,6 +7,13 @@ import { h, PANEL_HEADERS } from '../main.js';
 let etatObj = null, etatT = 0, etatP = null, etatNeuf = false;
 // après une commande : la prochaine lecture redemande tout (corrige au plus vite un affichage optimiste)
 const etatAJour = () => { etatT = 0; etatNeuf = true; };
+// mm81 : l'élément touché juste avant une commande montre « en cours » jusqu'à la réponse de la maison
+const enCours = (p) => {
+  const el = lastPress.el && Date.now() - lastPress.at < 1500 ? lastPress.el : null;
+  if (!el) return p;
+  el.classList.add('pb-encours');
+  return p.finally(() => el.classList.remove('pb-encours'));
+};
 export const mmEtat = () => {
   if (etatObj && performance.now() - etatT < 700) return Promise.resolve(etatObj);
   if (etatP) return etatP;
@@ -24,9 +31,9 @@ export const mmEtat = () => {
   return etatP;
 };
 export const mmGet = async (p) => (await fetch('/mm' + p, { headers: PANEL_HEADERS, cache: 'no-store' })).json();
-export const mmCmd = (c) => (etatAJour(), fetch('/mm/cmd?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).catch(() => {}).finally(etatAJour));
+export const mmCmd = (c) => (etatAJour(), enCours(fetch('/mm/cmd?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).catch(() => {}).finally(etatAJour)));
 // requêtes /v2 du pont (fiche lampe, mode manuel/auto, automatisations) : GET /mm/v2?j=<json> -> POST pont /v2
-export const mmV2 = (c) => (etatAJour(), fetch('/mm/v2?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).catch(() => ({ ok: false, err: 'Pont injoignable' })).finally(etatAJour));
+export const mmV2 = (c) => (etatAJour(), enCours(fetch('/mm/v2?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).catch(() => ({ ok: false, err: 'Pont injoignable' })).finally(etatAJour)));
 export const ENC_NOM = { ahmed: 'Ahmed', parentale: 'Parents', baylassan: 'Baylassan', papa: 'Abderrazak' };
 const SVG = {
   prec: 'M6 6h2v12H6zM9.5 12 18 6v12z', suiv: 'M16 6h2v12h-2zM6 18V6l8.5 6z',

@@ -2884,6 +2884,24 @@ export function flashTitle() {
 
 // mm81 : les pages à plus d'une page de l'écran ne sont plus ni mises en page ni peintes (content-visibility, voir
 // .pb-loin dans style.css) ; la page affichée et ses deux voisines restent prêtes, le glissement vers elles ne recalcule rien.
+// mm81 : retour visuel au toucher pour tout le panneau, dès le pointerdown (avant le click, qui attend le relâchement).
+// Brique générique : tout élément cliquable (bouton, lien, onclick, rôle bouton, data-tap) s'éclaire tant que le doigt
+// est dessus. Un glissement de plus de 18 px l'annule (on change de page, on n'appuie pas). Sans effet sur l'action.
+const PRESS_SEL = 'button, a[href], [role="button"], [data-tap], .mm-lien, .qr-pm, .ap-carte, .mmu-chip, .mt-k, .mmn a, .mmn button';
+export let lastPress = { el: null, at: 0 };
+(() => {
+  let el = null, x0 = 0, y0 = 0;
+  const off = () => { if (el) { const e = el; el = null; setTimeout(() => e.classList.remove('pb-appui'), 90); } };
+  document.addEventListener('pointerdown', (ev) => {
+    let t = ev.target instanceof Element ? ev.target : null, hit = null;
+    for (let i = 0; t && i < 6 && !hit; i++, t = t.parentElement) if (t.onclick || t.matches(PRESS_SEL)) hit = t;
+    if (!hit || hit.id === 'pager' || hit.classList.contains('page')) return;
+    off(); el = hit; x0 = ev.clientX; y0 = ev.clientY; el.classList.add('pb-appui'); lastPress = { el, at: Date.now() };
+  }, { capture: true, passive: true });
+  document.addEventListener('pointermove', (ev) => { if (el && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 18) off(); }, { capture: true, passive: true });
+  for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, off, { capture: true, passive: true });
+})();
+
 export function markFar() {
   const p = curPage < 0 ? 0 : curPage;
   [...pager.children].forEach((el, i) => el.classList.toggle('pb-loin', Math.abs(i - p) > 1));
