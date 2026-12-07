@@ -1,5 +1,5 @@
 """Validate the source metadata and catalog shipped in every release."""
-import json,re,pathlib,xml.etree.ElementTree as ET
+import json,re,pathlib,subprocess,xml.etree.ElementTree as ET
 root=pathlib.Path(__file__).resolve().parents[1]
 version=ET.parse(root/'agent/PhoneBox.Agent/PhoneBox.Agent.csproj').find('.//Version').text
 assert re.fullmatch(r'\d+\.\d+\.\d+',version),version
@@ -72,9 +72,15 @@ def check_languages():
 
     packs = {p.name for p in www.glob('locale-*.js')}
     assert packs
-    for page in (www / 'index.html', agent / 'settings.html'):
+    for page in (agent / 'settings.html',):
         loaded = re.findall(r'<script src="(?:\.\./panel/)?(locale-[\w-]+\.js)">', page.read_text(encoding='utf-8'))
         assert len(loaded) == len(set(loaded)) and set(loaded) == packs, page
+    # Ma Maison: the panel loads i18n-pack/core.js (en, fr, ar) and the other languages on demand; the pack is generated
+    # from the same files by tools/i18n-pack.mjs and must match them.
+    sources = json.loads((www / 'i18n-pack/sources.json').read_text(encoding='utf-8'))
+    assert {s for s in sources if s.startswith('locale-')} == packs and sources[-1] == 'i18n.js', sources
+    assert '<script src="i18n-pack/core.js"></script>' in (www / 'index.html').read_text(encoding='utf-8')
+    assert subprocess.run(['node', str(root / 'tools/i18n-pack.mjs'), '--check']).returncode == 0, 'run node tools/i18n-pack.mjs'
 
     # Machine-translated packs once carried English left-overs and raw bytes (#358): "ясне" + "weather condition",
     # "冰<0xE9><0x9B><0xB9>", "синій" + "color", and empty values where English has text.
