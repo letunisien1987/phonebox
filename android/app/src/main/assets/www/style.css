@@ -104,8 +104,11 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   overscroll-behavior-x: none;
 }
 #pager::-webkit-scrollbar { display: none; }
-#pager { transition: opacity .32s ease, filter .32s ease; }
-#pager.fade { opacity: 0; filter: blur(8px); }
+/* mm81 : fondu en opacité seule (le flou de tout l'écran coûtait plusieurs images ratées sur une tablette) */
+#pager { transition: opacity .32s ease; }
+#pager.fade { opacity: 0; }
+/* mm81 : pages loin de l'écran (plus d'une page) : ni mise en page ni peinture tant qu'on n'y va pas */
+.page.pb-loin { content-visibility: auto; contain-intrinsic-size: 100vw 100vh; }
 .page {
   flex: 0 0 100vw;
   height: 100vh;

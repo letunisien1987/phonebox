@@ -2174,7 +2174,7 @@ export function buildLayout() {
   buildDots();
   curPage = -1;
   goPage(idx, true);
-  requestAnimationFrame(() => setActive(true));
+  requestAnimationFrame(() => { setActive(true); markFar(); });
 }
 
 export function activeSet() { return new Set([curPage - 1, curPage, curPage + 1]); }
@@ -2627,7 +2627,10 @@ export function requestPage(d) {
 }
 
 // events that arrive together (several rules at once) are looked at together, a moment later
-function soon() { if (!navTimer) navTimer = setInterval(pump, 250); }
+// mm81 : premier regard après 30 ms (et non 250) : une demande seule part tout de suite, celles qui arrivent ensemble
+// restent regroupées. Mesuré sur la murale : 260 ms entre l'événement reçu et le début du glissement avant ce changement.
+let soonT = 0;
+function soon() { if (!navTimer) navTimer = setInterval(pump, 250); if (!soonT) soonT = setTimeout(() => { soonT = 0; pump(); }, 30); }
 
 export function requestBack(rule) {
   if (PREVIEW || !rule) return;
@@ -2879,6 +2882,13 @@ export function flashTitle() {
   showPageName(curPage);
 }
 
+// mm81 : les pages à plus d'une page de l'écran ne sont plus ni mises en page ni peintes (content-visibility, voir
+// .pb-loin dans style.css) ; la page affichée et ses deux voisines restent prêtes, le glissement vers elles ne recalcule rien.
+export function markFar() {
+  const p = curPage < 0 ? 0 : curPage;
+  [...pager.children].forEach((el, i) => el.classList.toggle('pb-loin', Math.abs(i - p) > 1));
+}
+
 export function onScroll() {
   const p = Math.round(pager.scrollLeft / pageWidth());
   if (p === curPage) return;
@@ -2895,6 +2905,7 @@ export function onScroll() {
   updateDots();
   flashTitle();
   setActive();
+  markFar();
   if (sheet) closeSheet();
   if (pageOf('procs')) loadProcs();
   watchMedia(true);
