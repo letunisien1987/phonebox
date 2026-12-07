@@ -40,7 +40,7 @@ W.mmhome = {
     const tuiles = PIECES.map(([id, nom]) => {
       const t = h('button', 'mh-tuile'), n = h('div', 'mh-tn', nom), s = h('div', 'mh-ts');
       t.append(n, s);
-      appuiLong(t, () => menuLumiere(id, t), () => {
+      appuiLong(t, () => { haptic(); goto('mm-lumieres'); setTimeout(() => window.dispatchEvent(new CustomEvent('mm-lampe', { detail: id })), 0); }, () => {
         const l = ((e || {}).lumieres || {})[id] || {};
         if (l.dispo === false) { t.classList.add('mh-sec'); setTimeout(() => t.classList.remove('mh-sec'), 300); return; }
         haptic();
