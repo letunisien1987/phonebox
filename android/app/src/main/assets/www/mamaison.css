@@ -819,3 +819,5 @@ body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
 .mxw-priere[data-taille=grand] .mxw-iqg b { font-size: 30px; font-weight: 700; line-height: 34px; font-variant-numeric: tabular-nums; }
 .mxw-priere[data-taille=grand] .mx-trait { top: auto; bottom: 76px; }
 .mxw-priere[data-taille=grand] .mx-prrang { top: auto; bottom: 12px; }
+/* la carte prévision remplit toute sa case (sinon vide sous elle quand la zone l'étire) */
+.mxw-prev > .mx-band { position: absolute; inset: 0; }

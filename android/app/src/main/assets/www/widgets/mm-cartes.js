@@ -85,7 +85,7 @@ const coupe = (n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.cli
 function candidats(el) {
   const r = [];
   for (const n of el.querySelectorAll('*')) {
-    if (!n.firstChild || !(n.textContent || '').trim() || n.children.length > 3) continue;
+    if (!n.firstChild || !(n.textContent || '').trim() || n.children.length > 3 || n.classList.contains('mxw-cadre')) continue;
     const cs = getComputedStyle(n);
     if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.textOverflow === 'ellipsis') r.push(n);
   }
