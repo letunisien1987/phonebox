@@ -25,7 +25,7 @@ import './widgets/clipboard.js';
 import './widgets/prayer-times.js';
 import './widgets/coran.js';
 import './widgets/media.js';
-import './widgets/mm-home.js';
+import './widgets/mm-accueil.js';
 import './widgets/appel.js';
 import './widgets/slack.js';
 import './widgets/klipper.js';
