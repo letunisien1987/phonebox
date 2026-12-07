@@ -4,6 +4,8 @@ import { h, PANEL_HEADERS } from '../main.js';
 export const mmEtat = async () => (await fetch('/mm/etat', { headers: PANEL_HEADERS, cache: 'no-store' })).json();
 export const mmGet = async (p) => (await fetch('/mm' + p, { headers: PANEL_HEADERS, cache: 'no-store' })).json();
 export const mmCmd = (c) => fetch('/mm/cmd?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).catch(() => {});
+// requêtes /v2 du pont (fiche lampe, mode manuel/auto, automatisations) : GET /mm/v2?j=<json> -> POST pont /v2
+export const mmV2 = (c) => fetch('/mm/v2?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).catch(() => ({ ok: false, err: 'Pont injoignable' }));
 export const ENC_NOM = { ahmed: 'Ahmed', parentale: 'Parents', baylassan: 'Baylassan', papa: 'Abderrazak' };
 const SVG = {
   prec: 'M6 6h2v12H6zM9.5 12 18 6v12z', suiv: 'M16 6h2v12h-2zM6 18V6l8.5 6z',

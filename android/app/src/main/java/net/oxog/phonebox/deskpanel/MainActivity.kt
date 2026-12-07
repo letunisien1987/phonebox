@@ -507,7 +507,7 @@ class MainActivity : Activity(), SensorEventListener {
                 if (url.host == ASSET_HOST && url.path?.startsWith("/agent/") == true)
                     return if (fromPanel(request)) proxy(request) else FORBIDDEN()
                 // version Ma Maison : fiche lampe (appui long) -> pont Ma Maison sur pve, état et commandes seulement
-                if (url.host == ASSET_HOST && (url.path ?: "").let { it == "/mm/etat" || it == "/mm/annee" || it == "/mm/cmd" || it == "/mm/stations" || it == "/mm/apercu" || it.startsWith("/mm/logos/") || it == "/mm/yt/historique" || it == "/mm/yt/recherche" })
+                if (url.host == ASSET_HOST && (url.path ?: "").let { it == "/mm/etat" || it == "/mm/annee" || it == "/mm/cmd" || it == "/mm/v2" || it == "/mm/stations" || it == "/mm/apercu" || it.startsWith("/mm/logos/") || it == "/mm/yt/historique" || it == "/mm/yt/recherche" })
                     return if (fromPanel(request) || (request.method == "GET" && url.path!!.startsWith("/mm/logos/"))) mmProxy(url) else FORBIDDEN()
                 // Require the panel header so sandboxed frames cannot probe installed apps through image loads.
                 if (url.host == ASSET_HOST && url.path?.startsWith("/phoneicons/") == true &&
@@ -673,14 +673,14 @@ class MainActivity : Activity(), SensorEventListener {
         req.requestHeaders.keys.any { it.equals(PANEL_HEADER, ignoreCase = true) } ||
             (req.method == "GET" && req.url.path in READ_ONLY_IMAGES)
 
-    /** Version Ma Maison : GET /mm/etat -> pont /etat ; GET /mm/cmd?j=<json> -> POST pont /cmd (WebView ne transmet pas les corps). */
+    /** Version Ma Maison : GET /mm/etat -> pont /etat ; GET /mm/cmd?j=<json> -> POST pont /cmd ; GET /mm/v2?j=<json> -> POST pont /v2 (WebView ne transmet pas les corps). */
     private fun mmProxy(url: android.net.Uri): WebResourceResponse = try {
         val path = url.path!!.removePrefix("/mm")
-        val q = url.encodedQuery?.takeIf { path != "/cmd" }?.let { "?$it" } ?: ""
+        val q = url.encodedQuery?.takeIf { path != "/cmd" && path != "/v2" }?.let { "?$it" } ?: ""
         val c = java.net.URL("http://192.168.1.3:8100$path$q").openConnection() as java.net.HttpURLConnection
         c.connectTimeout = 3000; c.readTimeout = 6000
         val body = url.getQueryParameter("j")
-        if (path == "/cmd") {
+        if (path == "/cmd" || path == "/v2") {
             c.requestMethod = "POST"; c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.outputStream.use { it.write((body ?: "{}").toByteArray()) }
