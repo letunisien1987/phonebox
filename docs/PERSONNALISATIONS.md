@@ -1,7 +1,7 @@
 # Personnalisations « Ma Maison » de PhoneBox
 
 Base officielle : **PhoneBox 0.10.13** (`https://github.com/ersinkoc/phonebox`, tag `v0.10.13`).
-Version maison : **0.10.13-mm76** (versionCode 76).
+Version maison : **0.10.13-mm77** (versionCode 77).
 
 ## Structure Git
 
@@ -34,7 +34,7 @@ git diff --name-status officiel-0.10.13 ma-maison
 | `android/app/src/main/assets/www/fonts/Manrope.ttf` | police Ma Maison |
 | `android/app/src/main/assets/www/mm-recit/*.jpg` | photos des récitateurs (page Coran) |
 | `android/app/src/main/assets/www/widgets/mm-*.js` | widgets et composants Ma Maison (cartes v76, accueil, barre, fenêtre lampe, ui, icônes, audio, lumières, prières, TV, enceintes) |
-| `android/app/src/main/assets/www/widgets/appel.js`, `coran.js`, `media.js` | pages Appeler, Coran, Médias |
+| `android/app/src/main/assets/www/widgets/appel.js`, `coran.js`, `media.js` | pages Appeler, Coran, Médias. Appeler (v77) : type de widget `mmappel`, contacts réglables dans l'éditeur (option `contacts`, une ligne « Nom \| sip:compte@serveur \| photo »), valeurs par défaut Papa/Maman sur sip.linphone.org |
 | `docs/PERSONNALISATIONS.md` | ce fichier |
 
 ## Retouches de fichiers officiels (14 fichiers)
@@ -54,7 +54,7 @@ git diff --name-status officiel-0.10.13 ma-maison
 | Fichier officiel | Raison | Comment la refaire |
 |---|---|---|
 | `android/app/build.gradle.kts` | numéro de version Ma Maison | `versionCode` = dernier installé + 1 (ne **jamais** redescendre, la murale refuse) ; `versionName = "X.Y.Z-mmNN"` |
-| `android/app/src/main/java/net/oxog/phonebox/deskpanel/MainActivity.kt` | relais vers le pont pve ; réveil de Ma Maison ; appel vidéo | 1) dans `shouldInterceptRequest` : `/mm/etat`, `/mm/annee`, `/mm/cmd`, `/mm/v2`, `/mm/stations`, `/mm/apercu`, `/mm/jaquette`, `/mm/logos/*`, `/mm/yt/historique`, `/mm/yt/recherche` → `mmProxy(url)` (pont `192.168.1.3:8100` ; `cmd`/`v2` = POST du paramètre `j`) ; 2) `mmReveil(event)` en tête de `dispatchTouchEvent` (broadcast `ch.elghoudi.mamaison.VISAGE_SIMULE`, au plus toutes les 15 s) ; 3) `@JavascriptInterface mmAppel(key, cible)` → `sip:<cible>@appel.elghoudi.net` dans Linphone |
+| `android/app/src/main/java/net/oxog/phonebox/deskpanel/MainActivity.kt` | relais vers le pont pve ; réveil de Ma Maison ; appel vidéo | 1) dans `shouldInterceptRequest` : `/mm/etat`, `/mm/annee`, `/mm/cmd`, `/mm/v2`, `/mm/stations`, `/mm/apercu`, `/mm/jaquette`, `/mm/logos/*`, `/mm/yt/historique`, `/mm/yt/recherche` → `mmProxy(url)` (pont `192.168.1.3:8100` ; `cmd`/`v2` = POST du paramètre `j`) ; 2) `mmReveil(event)` en tête de `dispatchTouchEvent` (broadcast `ch.elghoudi.mamaison.VISAGE_SIMULE`, au plus toutes les 15 s) ; 3) `@JavascriptInterface mmAppel(key, adresse)` : accepte seulement une adresse `sip:`/`sips:` complète (regex `sipAdresse`), ouvre Linphone (`setPackage org.linphone`) ; aucune liste de comptes ni serveur dans le code (v77) |
 | `android/app/src/main/assets/www/index.html` | charger nos styles | `<link rel="stylesheet" href="mamaison.css">` après `style.css` |
 | `android/app/src/main/assets/www/main.js` | brancher nos widgets ; grille fine ; « remonter » ; navigation | imports `./widgets/coran.js, media.js, mm-accueil.js, mm-cartes.js, mm-lumieres.js, mm-prieres.js, mm-tv.js, mm-nav.js, appel.js` ; `'mmAppel'` dans la liste des fonctions du pont Android ; `export const pageGrain` + `pageLayout` (cols/rows × grain, `fine`) ; classes `mm-toile` / `mm-cartes` sur la section ; `reflowPage` : `page.reflow === 'remonter'` (+ option de widget `grandir`) ; écoute `mm-goto` ; événement `mm-page` au changement de page |
 | `android/app/src/main/assets/www/style.css` | classe `.grid.fine` | quelques règles en fin de fichier (gap 0, marge par widget) |

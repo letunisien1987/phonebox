@@ -71,6 +71,7 @@ class MainActivity : Activity(), SensorEventListener {
     private val hasWeb get() = ::web.isInitialized
     private val panelLanguageTag = Regex("auto|[a-z]{2}(-[A-Za-z]{2,4})?")
     // owner (GitHub's user and organization names) / repository
+    private val sipAdresse = Regex("(?i)sips?:[A-Za-z0-9._+~%-]{1,64}@[A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?")
     private val gitHubRepo = Regex("[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}")
     private val panelPreferences by lazy { getSharedPreferences("panel-ui", MODE_PRIVATE) }
 
@@ -1246,11 +1247,14 @@ class MainActivity : Activity(), SensorEventListener {
          * The panel passes only the repository and number the agent reported, and the address is built here, so the
          * page can open nothing but a pull request on github.com.
          */
-        /** Ma Maison : appel vidéo vers un compte de la famille (Linphone, serveur appel.elghoudi.net) */
+        /**
+         * Ma Maison : appel Linphone vers une adresse SIP COMPLÈTE (sip:compte@serveur ou sips:...), réglée dans le
+         * widget Appel de l'éditeur. Aucune liste de comptes ni de serveur dans le code : seule la forme est validée.
+         */
         @JavascriptInterface
-        fun mmAppel(key: String, cible: String): Boolean {
-            if (!ok(key) || cible !in setOf("ahmed", "ibtissem", "parents")) return false
-            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("sip:$cible@appel.elghoudi.net")).setPackage("org.linphone")
+        fun mmAppel(key: String, adresse: String): Boolean {
+            if (!ok(key) || !sipAdresse.matches(adresse)) return false
+            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(adresse)).setPackage("org.linphone")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runOnUiThread { try { startActivity(intent) } catch (_: Exception) { } }
             return true

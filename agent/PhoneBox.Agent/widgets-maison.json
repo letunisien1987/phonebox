@@ -2944,5 +2944,28 @@
     ]
    }
   ]
+ },
+ {
+  "type": "mmappel",
+  "category": "Ma Maison",
+  "name": "Appeler",
+  "icon": "📞",
+  "desc": "Ma Maison. Une carte par contact ; un toucher lance l'appel vidéo Linphone vers son adresse SIP.",
+  "w": 12,
+  "h": 10,
+  "minW": 2,
+  "minH": 2,
+  "options": [
+   {
+    "key": "contacts",
+    "label": "Contacts (une ligne chacun : Nom | sip:compte@serveur | photo facultative)",
+    "type": "lines",
+    "default": [
+     "Papa | sip:elghoudiahmed@sip.linphone.org",
+     "Maman | sip:elghoudiibtissem@sip.linphone.org"
+    ],
+    "section": "Contacts"
+   }
+  ]
  }
 ]
