@@ -2005,6 +2005,7 @@ W.label = {
     if (o.text === 'mm:accueil' && W.mmhome) return W.mmhome.create(box, ctx);
     if (o.text === 'mm:lumieres' && W.mmlum) return W.mmlum.create(box, ctx);
     if (o.text === 'mm:prieres' && W.mmpri) return W.mmpri.create(box, ctx);
+    if (o.text === 'mm:tv' && W.mmtv) return W.mmtv.create(box, ctx);
     if (o.text === 'mm:appel' && W.mmappel) return W.mmappel.create(box, ctx);
     box.append(h('div', 'lbl-t', o.text || ''));
     return {};

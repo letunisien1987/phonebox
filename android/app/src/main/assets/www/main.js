@@ -28,6 +28,7 @@ import './widgets/media.js';
 import './widgets/mm-accueil.js';
 import './widgets/mm-lumieres.js';
 import './widgets/mm-prieres.js';
+import './widgets/mm-tv.js';
 import './widgets/appel.js';
 import './widgets/slack.js';
 import './widgets/klipper.js';
