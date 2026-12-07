@@ -133,7 +133,7 @@ class AgentStream(
                 reply.body.bufferedReader(Charsets.UTF_8).use { r ->
                     if (!alive()) return@use
                     dispatch(gen, "open", "{\"route\":\"${route.name.lowercase()}\"}")
-                    val since = System.currentTimeMillis()
+                    var rotateCheck = System.currentTimeMillis()
                     var event = "message"
                     val data = StringBuilder()
                     var id: String? = null // this frame's, kept only once the frame is complete (a cut frame is replayed)
@@ -146,7 +146,10 @@ class AgentStream(
                                 event = "message"
                                 data.setLength(0)
                                 id = null
-                                if (rotateOnWifi && route == AgentLink.Route.WIFI && System.currentTimeMillis() - since > wifiRotateMs) break
+                                if (rotateOnWifi && route == AgentLink.Route.WIFI && System.currentTimeMillis() - rotateCheck > wifiRotateMs) {
+                                    rotateCheck = System.currentTimeMillis()
+                                    if (link.usbMightAnswer()) break // mm81 : on ne coupe le Wi-Fi que si l'USB répond vraiment
+                                }
                             }
                             line.startsWith("event:") -> event = line.substring(6).trim()
                             line.startsWith("data:") -> data.append(line.substring(5).trimStart())

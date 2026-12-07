@@ -533,6 +533,11 @@ class AgentLink(private val context: Context) {
      * Whether a request should go over USB now (#750): a tunnel that worked a moment ago is used at once; otherwise a short
      * handshake (at most about 2 s) decides, instead of a request that waits out its whole read timeout on a silent tunnel.
      */
+    /** Ma Maison (mm81) : vrai seulement si un câble USB vers l'ordinateur répond maintenant (tunnel adb reverse ouvert).
+     *  Le flux du panneau ne quitte plus le Wi-Fi chaque minute pour rien : une tablette murale sans câble gardait
+     *  1 reconnexion par minute, jour et nuit. Sondage TCP local, refusé tout de suite sans tunnel. */
+    fun usbMightAnswer(): Boolean = UsbKey.pin(context)?.let { usbWorthTrying(it) } ?: false
+
     private fun usbWorthTrying(pin: String): Boolean {
         usbHealth.decide()?.let { return it }
         return when (UsbProbe.check(usbFactoryFor(pin), "127.0.0.1", USB_PORT)) {
