@@ -1,20 +1,76 @@
-# Personnalisations « Ma Maison » dans les fichiers officiels de PhoneBox
+# Personnalisations « Ma Maison » de PhoneBox
 
-Règle : nos ajouts vivent dans des fichiers à nous (`www/widgets/mm-*.js`, `www/mamaison.css`,
-`agent/PhoneBox.Agent/widgets-maison.json`). Ce tableau liste **chaque** retouche d'un fichier officiel,
-pour la refaire après une nouvelle version officielle si la fusion la perd.
+Base officielle : **PhoneBox 0.10.13** (`https://github.com/ersinkoc/phonebox`, tag `v0.10.13`).
+Version maison : **0.10.13-mm76** (versionCode 76).
+
+## Structure Git
+
+| Élément | Rôle |
+|---|---|
+| remote `officiel` | `https://github.com/ersinkoc/phonebox` (dépôt de l'auteur, lecture seule) |
+| branche `upstream` | l'officiel **tel quel** (jamais de commit à nous dessus) |
+| branche `ma-maison` | `upstream` + nos commits ; c'est elle qu'on construit et qu'on installe |
+| tag `officiel-X.Y.Z` | la version officielle sur laquelle on s'est basé |
+| tag `maison-X.Y.Z-mmNN` | notre version livrée (NN = versionCode installé sur la murale) |
+
+Procédure de mise à jour : `murale-spec/MISE-A-JOUR-PHONEBOX.md` (dossier de Victoria).
+
+## Règle
+
+Nos ajouts vivent dans des fichiers **à nous**. On retouche le moins possible les fichiers officiels,
+et **chaque** retouche est listée ci-dessous (fichier, raison, comment la refaire si une fusion la perd).
+Vérifier que la liste est complète :
+
+```
+git diff --name-status officiel-0.10.13 ma-maison
+```
+
+## Fichiers à nous (pas de conflit possible à la fusion)
+
+| Fichier | Contenu |
+|---|---|
+| `agent/PhoneBox.Agent/widgets-maison.json` | catalogue des widgets Ma Maison pour l'éditeur (catégorie « Ma Maison ») |
+| `android/app/src/main/assets/www/mamaison.css` | tous les styles Ma Maison |
+| `android/app/src/main/assets/www/fonts/Manrope.ttf` | police Ma Maison |
+| `android/app/src/main/assets/www/mm-recit/*.jpg` | photos des récitateurs (page Coran) |
+| `android/app/src/main/assets/www/widgets/mm-*.js` | widgets et composants Ma Maison (cartes v76, accueil, barre, fenêtre lampe, ui, icônes, audio, lumières, prières, TV, enceintes) |
+| `android/app/src/main/assets/www/widgets/appel.js`, `coran.js`, `media.js` | pages Appeler, Coran, Médias |
+| `docs/PERSONNALISATIONS.md` | ce fichier |
+
+## Retouches de fichiers officiels (14 fichiers)
+
+### Agent (CT 140 : éditeur visuel et enregistrement de la config)
 
 | Fichier officiel | Raison | Comment la refaire |
 |---|---|---|
-| `agent/PhoneBox.Agent/Catalog.cs` | ajouter nos widgets au catalogue de l'éditeur sans toucher `widgets.json` | `WidgetsJson = Merge(Read("widgets.json"), TryRead("widgets-maison.json"))` + fonctions `Merge` (insère nos widgets en tête) et `TryRead` |
-| `agent/PhoneBox.Agent/PhoneBox.Agent.csproj` | embarquer `widgets-maison.json` | une ligne `EmbeddedResource` à côté de `widgets.json` |
-| `agent/PhoneBox.Agent/Config.cs` | garder la grille fine et l'option « remonter » à l'enregistrement | `PageConfig.Grain` (2 à 8) et `PageConfig.Reflow` ; bornes x/y/w/h multipliées par le grain |
-| `agent/PhoneBox.Agent/Program.cs` | aperçu de l'éditeur avec les vraies données de la maison | `GET /mm/etat` en lecture seule vers le pont (`MM_PONT`), jamais `/mm/cmd` |
-| `agent/PhoneBox.Agent/settings.html` | grille fine dans l'éditeur | `grainOf`, `editGrain`, `gridCols/gridRows × grain`, `widgetDef` mis à l'échelle, `addWidget` × grain ; réglages de page « Précision de la grille » et « Quand un widget se cache » |
-| `android/app/src/main/assets/www/main.js` | grille fine et « remonter » pour toutes les pages | `pageGrain` (2 à 8), `pageLayout`, `reflowPage` (option `grandir`), import de `widgets/mm-cartes.js` |
-| `android/app/src/main/assets/www/style.css` | classe `.grid.fine` | quelques règles en fin de fichier |
-| `android/app/build.gradle` | numéro de version Ma Maison | `versionCode` 76 (ne jamais redescendre) |
+| `agent/PhoneBox.Agent/Catalog.cs` | ajouter nos widgets au catalogue sans toucher `widgets.json` | `WidgetsJson = Merge(Read("widgets.json"), TryRead("widgets-maison.json"))` + fonctions `Merge` (insère nos widgets en tête) et `TryRead` |
+| `agent/PhoneBox.Agent/PhoneBox.Agent.csproj` | embarquer `widgets-maison.json` | `<EmbeddedResource Include="widgets-maison.json" LogicalName="widgets-maison.json" />` à côté de `widgets.json` |
+| `agent/PhoneBox.Agent/Config.cs` | garder la grille fine et l'option « remonter » à l'enregistrement | `PageConfig.Grain` (2 à 8) et `PageConfig.Reflow` (`"remonter"`) ; bornes x/y/w/h multipliées par le grain |
+| `agent/PhoneBox.Agent/Program.cs` | aperçu de l'éditeur avec les vraies données de la maison | `app.MapGet("/mm/etat", …)` en **lecture seule** vers le pont (`MM_PONT`, défaut `http://192.168.1.3:8100`), jamais `/mm/cmd` |
+| `agent/PhoneBox.Agent/settings.html` | grille fine dans l'éditeur ; bon nombre de lignes pour la murale | `grainOf`, `editGrain`, `gridCols/gridRows × grain`, `widgetDef` mis à l'échelle, `addWidget` × grain ; réglages de page « Précision de la grille » et « Quand un widget se cache » ; lignes des écrans `tablet`/`wide` prises dans `grid.js` (`designGrid(..., { tabletRows: true })`, murale = 12×14) |
 
-Banc de test : `/opt/data/cache/scratch/bench` (copie dans le workspace de la carte t_afa2329c, dossier `captures/`) :
-`pont.py` (faux pont, port 8198), agent du fork (port 8799), `dev.py` (éditeur + panneau depuis le fork, port 8797),
-`banc.py` (aperçu `?preview=1&mm-rendu=1` = vrai rendu, sans aucune commande).
+### Appli Android (murale)
+
+| Fichier officiel | Raison | Comment la refaire |
+|---|---|---|
+| `android/app/build.gradle.kts` | numéro de version Ma Maison | `versionCode` = dernier installé + 1 (ne **jamais** redescendre, la murale refuse) ; `versionName = "X.Y.Z-mmNN"` |
+| `android/app/src/main/java/net/oxog/phonebox/deskpanel/MainActivity.kt` | relais vers le pont pve ; réveil de Ma Maison ; appel vidéo | 1) dans `shouldInterceptRequest` : `/mm/etat`, `/mm/annee`, `/mm/cmd`, `/mm/v2`, `/mm/stations`, `/mm/apercu`, `/mm/jaquette`, `/mm/logos/*`, `/mm/yt/historique`, `/mm/yt/recherche` → `mmProxy(url)` (pont `192.168.1.3:8100` ; `cmd`/`v2` = POST du paramètre `j`) ; 2) `mmReveil(event)` en tête de `dispatchTouchEvent` (broadcast `ch.elghoudi.mamaison.VISAGE_SIMULE`, au plus toutes les 15 s) ; 3) `@JavascriptInterface mmAppel(key, cible)` → `sip:<cible>@appel.elghoudi.net` dans Linphone |
+| `android/app/src/main/assets/www/index.html` | charger nos styles | `<link rel="stylesheet" href="mamaison.css">` après `style.css` |
+| `android/app/src/main/assets/www/main.js` | brancher nos widgets ; grille fine ; « remonter » ; navigation | imports `./widgets/coran.js, media.js, mm-accueil.js, mm-cartes.js, mm-lumieres.js, mm-prieres.js, mm-tv.js, mm-nav.js, appel.js` ; `'mmAppel'` dans la liste des fonctions du pont Android ; `export const pageGrain` + `pageLayout` (cols/rows × grain, `fine`) ; classes `mm-toile` / `mm-cartes` sur la section ; `reflowPage` : `page.reflow === 'remonter'` (+ option de widget `grandir`) ; écoute `mm-goto` ; événement `mm-page` au changement de page |
+| `android/app/src/main/assets/www/style.css` | classe `.grid.fine` | quelques règles en fin de fichier (gap 0, marge par widget) |
+| `android/app/src/main/assets/www/grid.js` | murale 1280×800 densité 1,5 = 533 px de haut | `TABLET_MIN_PX = 500` ; lignes tablette × 1,65 (murale = 14 lignes) |
+| `android/app/src/main/assets/www/widgets/basic.js` | anciennes pages « mm:… » (Titre détourné) ; lien `goto` | widget texte : `needs: ['tick']`, `create(box, ctx)` ; si `o.text` = `mm:coran`, `mm:media`, `mm:accueil`, `mm:lumieres`, `mm:prieres`, `mm:tv`, `mm:appel` → widget Ma Maison correspondant ; option `goto` → événement `mm-goto` |
+| `android/app/src/main/assets/www/widgets/pc.js` | états HA en français ; ancienne fiche lampe (appui long) | table `FR` dans la mise en forme d'état ; bloc `MM_LAMPE` / `mmFiche` |
+| `android/app/src/main/assets/www/widgets/prayer-times.js` | horaires Mawaqit d'un an (adhan + iqama) venus du pont, gardés hors ligne | import `PANEL_HEADERS` ; bloc `MM_AN`, `mmCharger`, `mmCle`, `mmIqama`, `mmJour` (localStorage `mm-annee2`, `/mm/annee` après 3 h) |
+
+## Banc de test
+
+`/opt/data/cache/scratch/bench` : `pont.py` (faux pont, port 8198), agent du fork (`--port 8799`, `MM_PONT`),
+`dev.py` (éditeur + panneau depuis le fork, port 8797), `banc.py` (aperçu `?preview=1&mm-rendu=1` = vrai rendu,
+sans aucune commande). Copie dans le workspace de la carte t_afa2329c, dossier `captures/`.
+
+## Retour arrière (une commande, sur pve)
+
+- Sauvegarde de la config des pages (avant toute mise à jour) : `sh /root/pb-sauve-config.sh`
+- Agent officiel + config sauvegardée : `sh /root/pb-retour-agent.sh`
+- APK précédent (reconstruit avec un versionCode plus haut) : `sh /root/pb-retour-apk.sh`

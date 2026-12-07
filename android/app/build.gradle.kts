@@ -18,7 +18,7 @@ android {
         minSdk = 21 // Android 5.0; see CONTRIBUTING.md before changing it
         targetSdk = 35
         versionCode = 76
-        versionName = "0.10.15-mm76"
+        versionName = "0.10.13-mm76"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
