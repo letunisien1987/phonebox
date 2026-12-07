@@ -4,7 +4,7 @@
 // RIEN ici ne lance un adhan : « Aperçu adhan » est un affichage (comme Ma Maison), jamais une commande de lecture.
 import { h, haptic } from '../main.js';
 import { W } from '../registry.js';
-import { every } from './helpers.js';
+import { every, whileShown } from './helpers.js';
 import { mmEtat, mmCmd } from './mm-audio.js';
 import { appuiLong, mmMenu, p2 } from './mm-ui.js';
 
@@ -201,7 +201,7 @@ W.mmpri = {
       if (e.v !== vu || !page.firstChild) { vu = e.v; draw(); }
     }, 5000);
     tick();
-    const t1 = setInterval(() => { if (e && (vue.t === 'prieres' || vue.t === 'adhan') && !document.querySelector('.mmu-voile')) draw(); }, 5000); // compte à rebours, anneau, position
-    return { update: () => tick(), destroy() { clearInterval(t1); } };
+    const t1 = whileShown(page, () => { if (e && (vue.t === 'prieres' || vue.t === 'adhan') && !document.querySelector('.mmu-voile')) draw(); }, 5000); // compte à rebours, anneau, position
+    return { update: () => tick(), destroy() { t1(); } };
   },
 };

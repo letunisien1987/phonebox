@@ -6,7 +6,7 @@
 // La tablette affiche seulement : textes, minutes, « visible », conseils viennent du pont (accueil.py, fenetre.py).
 // Rendu : mêmes classes mx-* que l'Accueil v75 (mamaison.css), dessinées en px « v75 » puis mises à l'échelle de
 // l'écran (largeur de la page / 928, comme la toile v75), donc un widget a le même aspect que dans la v75.
-import { h, haptic, PREVIEW } from '../main.js';
+import { h, haptic, PREVIEW, idle } from '../main.js';
 import { W } from '../registry.js';
 import { mmEtat, mmCmd, mmGet } from './mm-audio.js';
 import { mmMenu, mmVolet, appuiLong, curseurVertical } from './mm-ui.js';
@@ -33,9 +33,14 @@ const MM_RENDU = new URLSearchParams(location.search).has('mm-rendu'); // lu au 
 let E = null, vu = 0, minuteur = null;
 const abonnes = new Set();
 async function lire() {
-  try { E = await mmEtat(); vu = 1; } catch { vu = 1; E = null; }
+  if (idle() && E) return; // mm81 : écran éteint -> pas de lecture ni de dessin (réveil : l'état suit dans la seconde)
+  let n; try { n = await mmEtat(); vu = 1; } catch { vu = 1; n = null; }
+  // mm81 : même état et aucun affichage optimiste en cours -> les cartes n'ont rien à redessiner
+  if (n && n === E && !Object.values(optim).some((o) => now() - o.t < 6000)) return;
+  E = n;
   for (const f of abonnes) { try { f(); } catch (err) { console.error(err); } }
 }
+window.addEventListener('pb-reveil', () => { if (minuteur) lire(); });
 function abonner(f) {
   abonnes.add(f);
   if (!minuteur) { minuteur = setInterval(lire, 5000); lire(); } else f();

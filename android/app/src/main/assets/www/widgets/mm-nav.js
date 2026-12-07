@@ -2,7 +2,7 @@
 // Active seulement si la config a la page « mm-accueil » ET display.pageBar = "hidden" : remettre "bar" dans les
 // réglages fait revenir la barre PhoneBox d'origine (retour arrière sans nouvel APK).
 // Affichage seulement : la page active vient de PhoneBox, la pastille Colis de etat.colis.n_route (pont).
-import { h, haptic, pages, curPage, cfg, openOverview, gotoPageRef, PREVIEW } from '../main.js';
+import { h, haptic, pages, curPage, cfg, openOverview, gotoPageRef, PREVIEW, idle } from '../main.js';
 import { mmEtat } from './mm-audio.js';
 import { icone } from './mm-icones.js';
 
@@ -54,7 +54,7 @@ function verifier() {
 }
 
 async function colis() {
-  if (!nav || nav.hidden) return;
+  if (!nav || nav.hidden || idle()) return;
   try {
     const n = +((await mmEtat()).colis || {}).n_route || 0;
     badge.hidden = n <= 0; badge.textContent = String(Math.min(n, 99));
@@ -63,6 +63,7 @@ async function colis() {
 
 window.addEventListener('mm-page', (e) => { if (nav && !nav.hidden) actif(e.detail); });
 window.addEventListener('resize', () => { if (nav && !nav.hidden) echelle(); });
-setInterval(verifier, 1000);
+setInterval(() => { if (!idle()) verifier(); }, 1000); // mm81 : rien quand l'écran est éteint
 setTimeout(() => { verifier(); colis(); }, 300);
 setInterval(colis, 30000);
+window.addEventListener('pb-reveil', () => { verifier(); colis(); });

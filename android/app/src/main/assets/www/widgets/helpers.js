@@ -1,4 +1,4 @@
-import { $, LOCALE, cfg, h, ringSvg, safeFetch, sizeCanvas, store } from '../main.js';
+import { $, LOCALE, cfg, h, idle, ringSvg, safeFetch, sizeCanvas, store } from '../main.js';
 
 // ---------------------------------------------------------------- more widgets: helpers
 export const inflight = {};
@@ -30,6 +30,21 @@ export function every(intervalMs, load, retryMs = 60_000) {
     // a load that returns false failed (offline, service down): try again soon, not after the whole interval
     Promise.resolve(load()).then((ok) => { if (ok === false) next = Math.min(next, Date.now() + retryMs); }, () => {});
   };
+}
+
+// mm81 : minuterie de rafraîchissement qui ne tourne que si `el` est à l'écran (sa page affichée, panneau allumé).
+// Les pages hors écran et l'écran éteint ne coûtent plus rien ; à leur retour à l'écran, fn() part tout de suite.
+// Renvoie la fonction d'arrêt (à appeler dans destroy).
+export function whileShown(el, fn, ms) {
+  let shown = true, late = false;
+  const run = () => { if (!shown || idle()) { late = true; return; } late = false; try { fn(); } catch (e) { console.error(e); } };
+  const t = setInterval(run, ms);
+  let io = null;
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver((es) => { shown = es[es.length - 1].isIntersecting; if (shown && late) run(); });
+    io.observe(el);
+  }
+  return () => { clearInterval(t); if (io) io.disconnect(); };
 }
 
 export function sparkLine(canvas, data, col) {

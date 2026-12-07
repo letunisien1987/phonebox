@@ -10,7 +10,7 @@
 // Lampes : Couloir (plafonnier + LED) toucher = fiche ; les 4 autres toucher = allumer/éteindre, appui long = fiche.
 import { h, haptic } from '../main.js';
 import { W } from '../registry.js';
-import { every } from './helpers.js';
+import { every, whileShown } from './helpers.js';
 import { mmEtat, mmCmd, mmGet } from './mm-audio.js';
 import { mmMenu, mmVolet, appuiLong } from './mm-ui.js';
 import { icone, aIcone } from './mm-icones.js';
@@ -320,11 +320,13 @@ W.mmhome = {
     }
 
     const tick = every(5000, async () => {
-      try { e = await mmEtat(); vu = 1; } catch { if (!e) vu = 1; e = null; draw(); return false; }
-      draw();
+      let n; try { n = await mmEtat(); vu = 1; } catch { if (!e) vu = 1; e = null; draw(); return false; }
+      // mm81 : même état (le pont a répondu « rien de changé ») et aucun affichage optimiste à corriger -> rien à redessiner
+      if (n === e && !Object.values(optim).some((o) => Date.now() - o.t < 6000)) return;
+      e = n; draw();
     }, 5000);
     draw();
-    const clockTimer = setInterval(draw, 15000);
-    return { update: () => tick(), destroy() { clearInterval(clockTimer); ro.disconnect(); } };
+    const clockTimer = whileShown(box, draw, 15000);
+    return { update: () => tick(), destroy() { clockTimer(); ro.disconnect(); } };
   },
 };

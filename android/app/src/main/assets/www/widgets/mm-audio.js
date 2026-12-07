@@ -1,11 +1,32 @@
 // Ma Maison : outils audio partagés (Coran, Média). Tout passe par le pont Ma Maison (/mm/...).
 import { h, PANEL_HEADERS } from '../main.js';
 
-export const mmEtat = async () => (await fetch('/mm/etat', { headers: PANEL_HEADERS, cache: 'no-store' })).json();
+// mm81 : un seul état partagé par tous les widgets. Les appels rapprochés (< 700 ms) réutilisent la même réponse,
+// et le pont répond 204 (rien à recevoir ni à relire) quand rien d'affiché n'a changé depuis `cle` : les widgets
+// reçoivent alors le même objet, donc même `v` -> ils ne redessinent rien.
+let etatObj = null, etatT = 0, etatP = null, etatNeuf = false;
+// après une commande : la prochaine lecture redemande tout (corrige au plus vite un affichage optimiste)
+const etatAJour = () => { etatT = 0; etatNeuf = true; };
+export const mmEtat = () => {
+  if (etatObj && performance.now() - etatT < 700) return Promise.resolve(etatObj);
+  if (etatP) return etatP;
+  etatP = (async () => {
+    try {
+      const k = !etatNeuf && etatObj && etatObj.cle; etatNeuf = false;
+      const r = await fetch('/mm/etat' + (k ? '?k=' + k : ''), { headers: PANEL_HEADERS, cache: 'no-store' });
+      if (r.status === 204 && etatObj) { etatT = performance.now(); return etatObj; }
+      if (!r.ok) throw new Error('pont ' + r.status);
+      const n = await r.json();
+      etatObj = n; etatT = performance.now();
+      return n;
+    } finally { etatP = null; }
+  })();
+  return etatP;
+};
 export const mmGet = async (p) => (await fetch('/mm' + p, { headers: PANEL_HEADERS, cache: 'no-store' })).json();
-export const mmCmd = (c) => fetch('/mm/cmd?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).catch(() => {});
+export const mmCmd = (c) => (etatAJour(), fetch('/mm/cmd?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).catch(() => {}).finally(etatAJour));
 // requêtes /v2 du pont (fiche lampe, mode manuel/auto, automatisations) : GET /mm/v2?j=<json> -> POST pont /v2
-export const mmV2 = (c) => fetch('/mm/v2?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).catch(() => ({ ok: false, err: 'Pont injoignable' }));
+export const mmV2 = (c) => (etatAJour(), fetch('/mm/v2?j=' + encodeURIComponent(JSON.stringify(c)), { headers: PANEL_HEADERS, cache: 'no-store' }).then((r) => r.json()).catch(() => ({ ok: false, err: 'Pont injoignable' })).finally(etatAJour));
 export const ENC_NOM = { ahmed: 'Ahmed', parentale: 'Parents', baylassan: 'Baylassan', papa: 'Abderrazak' };
 const SVG = {
   prec: 'M6 6h2v12H6zM9.5 12 18 6v12z', suiv: 'M16 6h2v12h-2zM6 18V6l8.5 6z',

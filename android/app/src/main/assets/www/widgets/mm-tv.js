@@ -4,7 +4,7 @@
 // Hors périmètre (reste Ma Maison) : surface souris Magic Remote (canal TCP 192.168.1.3:8101, pas dans le relais /mm/).
 import { h, haptic, PANEL_HEADERS } from '../main.js';
 import { W } from '../registry.js';
-import { every } from './helpers.js';
+import { every, whileShown } from './helpers.js';
 import { mmEtat, mmCmd } from './mm-audio.js';
 import { appuiLong, mmMenu, svgi } from './mm-ui.js';
 
@@ -219,7 +219,7 @@ W.mmtv = {
       if (e.v !== vu || !page.firstChild) { vu = e.v; if (!page.querySelector('.mt-k.press')) draw(); }
     }, 5000);
     tick();
-    const t1 = setInterval(() => { if (e && !document.querySelector('.mmu-voile') && !document.querySelector('.mt-k.press') && !confirm) draw(); }, 5000); // minuterie, code, compte à rebours
-    return { update: () => tick(), destroy() { clearInterval(t1); if (jaq.url) URL.revokeObjectURL(jaq.url); } };
+    const t1 = whileShown(page, () => { if (e && !document.querySelector('.mmu-voile') && !document.querySelector('.mt-k.press') && !confirm) draw(); }, 5000); // minuterie, code, compte à rebours
+    return { update: () => tick(), destroy() { t1(); if (jaq.url) URL.revokeObjectURL(jaq.url); } };
   },
 };

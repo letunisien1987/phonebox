@@ -3698,9 +3698,10 @@ export function tick() {
   applyBurnIn();
   document.body.classList.toggle('controls-top', cfg.display?.controlsTop === true && !controlsSide());
   applyPageBar();
-  if (!nightOn) { emit('tick'); updatePhotoBg(); }
+  // mm81 : écran éteint ou panneau caché (idle) -> plus aucun dessin, seules les alarmes (minuteur, Pomodoro) tournent
+  if (!nightOn && !idle()) { emit('tick'); updatePhotoBg(); }
   // AOD can stay up for hours: a timer or Pomodoro set before it must still go off (alarmWake lights the screen)
-  else if (aodOn) emit('tick', true);
+  else if (aodOn || idle()) emit('tick', true);
   setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
 }
 
@@ -4048,6 +4049,8 @@ document.addEventListener('visibilitychange', () => {
 });
 // what the paused panel skipped is fetched at once, not at the next interval
 function wokeUp() {
+  window.dispatchEvent(new Event('pb-reveil')); // mm81 : les widgets qui lisent seuls (cartes, barre) se mettent à jour
+  if (!nightOn) emit('tick'); // mm81 : l'écran rallumé montre tout de suite l'état, sans attendre la seconde suivante
   if (!online) return;
   loadConfig(); loadPush(); loadApprovals();
   watchMedia(true);

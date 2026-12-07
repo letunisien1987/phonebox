@@ -4,7 +4,7 @@
 // fiche lampe / mode / visible sur l'accueil / automatisations : /v2 du pont (q = lampe, lampe_mode, lampe_accueil, auto_actif).
 import { h, haptic } from '../main.js';
 import { W } from '../registry.js';
-import { every } from './helpers.js';
+import { every, whileShown } from './helpers.js';
 import { mmEtat, mmCmd, mmV2 } from './mm-audio.js';
 import { appuiLong, mmMenu, glisseur, p2 } from './mm-ui.js';
 
@@ -206,8 +206,8 @@ W.mmlum = {
       if (vue.t === 'fiche' && now() - ficheT > 6000) chargeFiche(vue.id);
     }, 5000);
     tick();
-    const t1 = setInterval(() => { if (e && (vue.t === 'liste' || vue.t === 'fiche')) draw(); }, 5000); // minuteries, délais optimistes
+    const t1 = whileShown(page, () => { if (e && (vue.t === 'liste' || vue.t === 'fiche')) draw(); }, 5000); // minuteries, délais optimistes
     window.addEventListener('mm-lampe', (ev) => { aller({ t: 'fiche', id: ev.detail, retour: 'liste' }); });
-    return { update: () => tick(), destroy() { clearInterval(t1); } };
+    return { update: () => tick(), destroy() { t1(); } };
   },
 };
