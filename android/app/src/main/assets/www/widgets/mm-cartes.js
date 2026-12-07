@@ -76,7 +76,7 @@ function dansPlage(o) {
   const t = new Date(), n = t.getHours() * 60 + t.getMinutes();
   return de <= a ? n >= de && n < a : n >= de || n < a;
 }
-function widget(def) {
+export function widget(def) {
   return {
     bare: true, needs: [],
     create(box, ctx) {
@@ -113,7 +113,7 @@ function widget(def) {
       const fin = abonner(dessiner);
       const horloge = def.horloge ? setInterval(dessiner, 15000) : null;
       mesurer();
-      return { update() {}, destroy() { ro.disconnect(); fin(); if (horloge) clearInterval(horloge); if (c.abonne) salutAbonnes.delete(c.abonne); } };
+      return { update() {}, destroy() { if (c.detruire) c.detruire(); ro.disconnect(); fin(); if (horloge) clearInterval(horloge); if (c.abonne) salutAbonnes.delete(c.abonne); } };
     },
   };
 }

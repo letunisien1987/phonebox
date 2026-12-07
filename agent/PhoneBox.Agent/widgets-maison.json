@@ -3076,5 +3076,1383 @@
     "section": "Contacts"
    }
   ]
+ },
+ {
+  "type": "mmtvetat",
+  "category": "Ma Maison",
+  "name": "TV : état",
+  "icon": "📺",
+  "desc": "Ma Maison. Petit : « Télé allumée · Shield allumée ». Moyen : + titre en cours + Télé / Shield / Tout. Grand : + volume.",
+  "w": 60,
+  "h": 8,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmtvcroix",
+  "category": "Ma Maison",
+  "name": "TV : télécommande",
+  "icon": "🎛️",
+  "desc": "Ma Maison. Petit : croix + OK. Moyen : + Retour / Accueil / Menu. Grand : + lecture et volume. Appui long sur OK = souris.",
+  "w": 24,
+  "h": 40,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "souris",
+    "label": "Appui long sur OK = surface souris",
+    "type": "bool",
+    "default": true
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmtvapps",
+  "category": "Ma Maison",
+  "name": "TV : applis",
+  "icon": "▶️",
+  "desc": "Ma Maison. Petit : 4 applis. Moyen : 8 applis. Grand : 8 applis avec le détail (SmartTube, Jellyfin…).",
+  "w": 36,
+  "h": 24,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmtventrees",
+  "category": "Ma Maison",
+  "name": "TV : entrées",
+  "icon": "🔌",
+  "desc": "Ma Maison. Entrées de la télé branchées (Shield, HDMI). Petit : noms. Moyen/Grand : + appareil lu sur la télé.",
+  "w": 36,
+  "h": 12,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmtvminut",
+  "category": "Ma Maison",
+  "name": "TV : minuterie",
+  "icon": "⏱️",
+  "desc": "Ma Maison. Éteindre dans 30 / 60 min. Moyen : + Annuler. Grand : + « Tout éteindre ».",
+  "w": 24,
+  "h": 20,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmtvchaines",
+  "category": "Ma Maison",
+  "name": "TV : chaînes favorites",
+  "icon": "⭐",
+  "desc": "Ma Maison. Chaînes du groupe « ⭐ Maison » (TiviMate). Toucher = confirmation puis la télé s’allume sur la chaîne.",
+  "w": 36,
+  "h": 12,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmtvsonner",
+  "category": "Ma Maison",
+  "name": "TV : faire sonner la télécommande",
+  "icon": "🔔",
+  "desc": "Ma Maison. Fait sonner la télécommande de la Shield (même en veille).",
+  "w": 24,
+  "h": 5,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
  }
 ]

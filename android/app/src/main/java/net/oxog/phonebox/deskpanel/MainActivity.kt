@@ -1151,6 +1151,45 @@ class MainActivity : Activity(), SensorEventListener {
         true
     } catch (_: Exception) { false } // CanceledException, or another app's intent refused (screen pinning…)
 
+    // mm82 : BRIQUE GÉNÉRIQUE « socket ligne » (réseau local). Une ligne de texte par message, vers host:port, socket gardé
+    // ouvert et fermé après 20 s sans envoi. Sert à tout canal temps réel TCP du pont (ex. la surface souris de la page TV,
+    // canal 8101) sans relais. Les lignes reçues reviennent dans la page : window.mmLineIn("host:port", "ligne").
+    private inner class LineLink(val host: String, val port: Int) {
+        private val ex = Executors.newSingleThreadExecutor()
+        @Volatile private var so: java.net.Socket? = null
+        @Volatile private var out: java.io.OutputStream? = null
+        private val closer = Runnable { shut() }
+        private fun open() {
+            val s = java.net.Socket(); s.tcpNoDelay = true; s.connect(java.net.InetSocketAddress(host, port), 2000)
+            so = s; out = s.getOutputStream()
+            Thread {
+                try {
+                    val r = java.io.BufferedReader(java.io.InputStreamReader(s.getInputStream(), "UTF-8"))
+                    while (true) {
+                        val l = r.readLine() ?: break
+                        val js = "window.mmLineIn&&window.mmLineIn(" + JSONObject.quote("$host:$port") + "," + JSONObject.quote(l) + ")"
+                        web.post { web.evaluateJavascript(js, null) }
+                    }
+                } catch (_: Exception) {}
+                if (so === s) { so = null; out = null }
+            }.also { it.isDaemon = true }.start()
+        }
+        fun send(line: String) {
+            web.removeCallbacks(closer); web.postDelayed(closer, 20000)
+            ex.execute {
+                for (attempt in 0..1) {
+                    try {
+                        if (out == null) open()
+                        out!!.write((line + "\n").toByteArray(Charsets.UTF_8)); out!!.flush(); return@execute
+                    } catch (_: Exception) { try { so?.close() } catch (_: Exception) {}; so = null; out = null }
+                }
+            }
+        }
+        fun shut() { web.removeCallbacks(closer); ex.execute { try { so?.close() } catch (_: Exception) {}; so = null; out = null } }
+    }
+    private val lineLinks = HashMap<String, LineLink>()
+    private fun lanHost(h: String) = Regex("""^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$""").matches(h)
+
     inner class Bridge {
         private fun ok(key: String) = key == bridgeKey
 
@@ -1223,6 +1262,20 @@ class MainActivity : Activity(), SensorEventListener {
         /** The night screen's flashlight (see [Torch]); true when the flash is now in the asked state. */
         @JavascriptInterface
         fun setTorch(key: String, on: Boolean): Boolean = ok(key) && synchronized(torch) { (!on || resumed) && torch.set(on) }
+
+        /** mm82 : une ligne vers un canal TCP du réseau local (voir LineLink). Faux si l'hôte n'est pas local. */
+        @JavascriptInterface
+        fun lineSend(key: String, host: String, port: Int, line: String): Boolean {
+            if (!ok(key) || !lanHost(host) || port !in 1024..65535 || line.length > 400) return false
+            synchronized(lineLinks) { lineLinks.getOrPut("$host:$port") { LineLink(host, port) } }.send(line)
+            return true
+        }
+
+        @JavascriptInterface
+        fun lineClose(key: String, host: String, port: Int) {
+            if (!ok(key)) return
+            synchronized(lineLinks) { lineLinks.remove("$host:$port") }?.shut()
+        }
 
         @JavascriptInterface
         fun haptic(key: String) {

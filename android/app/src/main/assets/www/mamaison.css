@@ -720,3 +720,80 @@ body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
 .mxw-enc[data-taille=moyen] .mx-band { min-width: 0; }
 .mxw-bandeau[data-taille=petit] .mx-ag .mx-agv { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mxw-bandeau[data-taille=petit] .mx-ag > .mx-bq { flex: 0 0 auto; margin-right: 12px; }
+
+/* ================= mm82 : widgets TV (mm-tvw.js), px « v75 » comme les autres .mxw ================= */
+.mxw-tv { display: flex; flex-direction: column; gap: 10px; background: #1A1A1C; border-radius: 18px; padding: 12px 14px; overflow: hidden; }
+.mxw-tv .tw-ct { flex: none; font-size: 15px; font-weight: 700; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mxw-tv .tw-cible, .mxw-tv .tw-vv { color: #F5B544; font-size: 12px; font-weight: 700; }
+.mxw-tv .tw-b, .mxw-tv .tw-k, .mxw-tv .tw-app, .mxw-tv .tw-pas { cursor: pointer; transition: background 80ms; user-select: none; -webkit-user-select: none; }
+.mxw-tv .tw-b.press, .mxw-tv .tw-k.press, .mxw-tv .tw-app.press, .mxw-tv .tw-pas.press { background: #5A5A62 !important; }
+.mxw-tv svg { fill: currentColor; }
+/* état */
+.mxw-tv.tw-etat { background: none; padding: 0; gap: 8px; }
+.tw-etat .tw-band { flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 14px; background: #1A1A1C; border-radius: 18px; padding: 8px 14px; min-width: 0; }
+.tw-etat .tw-haut { flex: 1 1 0; } .tw-etat[data-taille=grand] .tw-haut { flex: none; height: 76px; }
+.tw-art { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #25252A; color: #F5B544; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tw-art svg { width: 28px; height: 28px; } .tw-art img { width: 100%; height: 100%; object-fit: cover; }
+.tw-txt { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.tw-l1 { font-size: 12px; color: #9A9AA2; } .tw-l1:empty { display: none; }
+.tw-titre { font-size: 20px; font-weight: 800; }
+.tw-l3 { font-size: 13px; color: #9A9AA2; } .tw-l3:empty { display: none; }
+.tw-l1, .tw-titre, .tw-l3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-etat[data-taille=petit] .tw-titre { font-size: 17px; }
+.tw-pastilles { flex: none; display: flex; gap: 8px; }
+.tw-pas { width: 112px; height: 52px; border-radius: 16px; background: #25252A; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tw-pas.on { background: #F5B544; color: #1C1407; }
+.tw-pn { font-size: 15px; font-weight: 800; } .tw-ps { font-size: 12px; opacity: .8; }
+.tw-vol { gap: 12px !important; } .tw-vt { font-size: 15px; font-weight: 700; }
+.tw-rond { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #25252A; display: flex; align-items: center; justify-content: center; }
+.tw-rond svg { width: 22px; height: 22px; } .tw-rond.on { background: #F5B544; color: #1C1407; }
+.tw-bar { flex: 1 1 0; height: 10px; border-radius: 5px; background: #25252A; overflow: hidden; } .tw-barf { height: 100%; background: #F5B544; border-radius: 5px; }
+.tw-vol .tw-vv { flex: none; min-width: 40px; text-align: right; font-size: 20px; font-weight: 800; color: #F4F4F5; }
+/* croix */
+.tw-croix-g { flex: 1 1 0; min-height: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 8px; }
+.tw-k { background: #25252A; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.tw-k svg { width: 24px; height: 24px; }
+.tw-up { grid-area: 1 / 2; } .tw-left { grid-area: 2 / 1; } .tw-ok { grid-area: 2 / 2; background: #F5B544; color: #1C1407; font-size: 20px; font-weight: 800; } .tw-right { grid-area: 2 / 3; } .tw-down { grid-area: 3 / 2; }
+.tw-col { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.tw-trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; height: 52px; }
+.tw-k2c { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; font-weight: 700; } .tw-k2c svg { width: 20px; height: 20px; }
+.tw-six { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 46px; }
+.tw-k.on, .tw-k.tw-pl { color: #F5B544; } .tw-mu.on { background: #F5B544; color: #1C1407; }
+.mxw-tv.tw-croix[data-taille=petit] .tw-k svg { width: 20px; height: 20px; }
+/* applis / entrées */
+.tw-grille { flex: 1 1 0; min-height: 0; display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; }
+.tw-app { background: #25252A; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 0 6px; text-align: center; }
+.tw-an { font-size: 15px; font-weight: 800; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-ad { font-size: 11px; color: #9A9AA2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-app.on { background: #F5B544; color: #1C1407; } .tw-app.on .tw-ad { color: #4A3410; }
+.tw-apps[data-taille=petit] .tw-an { font-size: 13px; } .tw-apps[data-taille=petit] .tw-grille { grid-template-rows: 1fr; }
+.tw-apps[data-taille=moyen] .tw-grille, .tw-apps[data-taille=grand] .tw-grille { grid-template-rows: repeat(2, 1fr); }
+.tw-entrees .tw-grille { grid-auto-rows: 1fr; }
+.tw-entrees[data-taille=petit] .tw-an { font-size: 13px; }
+/* minuterie */
+.tw-minut .tw-g3 { flex: 1 1 0; grid-template-columns: repeat(3, 1fr); max-height: 64px; }
+.tw-chip { background: #25252A; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; min-width: 0; }
+.tw-chip.on { background: #F5B544; color: #1C1407; } .tw-chip.off { opacity: .4; }
+.tw-tout { flex: 1 1 0; max-height: 64px; background: #3A1E1E; color: #FF9A8F; }
+.tw-minut[data-taille=petit] .tw-chip { font-size: 13px; }
+/* surface souris (appui long sur OK) : prend la place du widget croix */
+.sr-surface { position: fixed; z-index: 9000; background: #101012; border: 2px solid #F5B544; border-radius: 20px; touch-action: none; opacity: 0; transition: opacity 160ms; overflow: hidden; }
+.sr-surface.ouvert { opacity: 1; }
+.sr-aide { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; color: #9A9AA2; font: 600 15px/22px Manrope, Roboto, sans-serif; pointer-events: none; transition: opacity 200ms; padding: 0 12px; }
+.sr-x { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #25252A; color: #F4F4F5; font: 400 28px/1 Roboto, sans-serif; }
+.sr-modes { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; background: #25252A; border-radius: 20px; padding: 4px; }
+.sr-mode { border: 0; border-radius: 16px; padding: 8px 16px; background: none; color: #F4F4F5; font: 700 13px Manrope, Roboto, sans-serif; } .sr-mode.on { background: #F5B544; color: #1C1407; }
+.sr-onde { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid #F5B544; opacity: 0; pointer-events: none; }
+.sr-onde.go { animation: sr-onde 420ms ease-out; } @keyframes sr-onde { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
+
+.tw-vv.vide { color: #9A9AA2 !important; font-size: 13px !important; font-weight: 600 !important; }
+.tw-ch .tw-an { font-size: 15px; }
+.tw-sonner { padding: 8px 14px !important; } .tw-grand { flex: 1 1 0; font-size: 15px; }
+.tw-voile { position: absolute; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; z-index: 5; border-radius: 18px; }
+.tw-dlg { background: #25252A; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; max-width: 94%; }
+.tw-dt { font-size: 15px; font-weight: 800; text-align: center; } .tw-db { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 44px; } .tw-db .tw-chip { background: #34343A; } .tw-db .tw-chip.on { background: #F5B544; }
+.mxw-tv { position: relative; }
+/* petit : pas de titre, la place est pour les boutons */
+.tw-apps[data-taille=petit] .tw-ct, .tw-entrees[data-taille=petit] .tw-ct, .tw-minut[data-taille=petit] .tw-ct, .tw-chaines[data-taille=petit] .tw-ct { display: none; }
+.tw-apps[data-taille=petit], .tw-entrees[data-taille=petit], .tw-minut[data-taille=petit], .tw-chaines[data-taille=petit] { padding: 8px 10px; }
+.tw-grille > * { min-height: 0; } .tw-minut .tw-g3 { max-height: none; } .tw-tout { max-height: none; }
