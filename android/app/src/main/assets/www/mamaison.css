@@ -512,48 +512,63 @@ body.mm-libre #dots { display: none !important; }
 .mx-scenes .mx-sc.on { background: #F5B544; color: #1C1407; } .mx-sc.on .mx-scr { background: rgba(0,0,0,.14); }
 .mx-scenes .mx-scplus { background: none; box-shadow: inset 0 0 0 2px #444449; color: #A1A1AA; } .mx-scplus .mx-scr { background: none; }
 .mx-tuiles { display: flex; gap: 10px; }
-.mx-tuile { position: relative; flex: 1 1 0; min-width: 0; height: 98px; border-radius: 20px; background: #1A1A1C !important; box-shadow: inset 0 0 0 1px #2A2A2F; overflow: hidden; }
-.mx-trond { position: absolute; left: 14px; top: 8px; width: 35px; height: 35px; border-radius: 50%; background: #2C2C31; display: flex; align-items: center; justify-content: center; color: #A1A1AA; }
-.mx-tic { width: 21px; height: 21px; }
-.mx-tn { position: absolute; left: 14px; right: 10px; top: 54px; font-size: 16px; font-weight: 600; line-height: 21px; white-space: nowrap; overflow: hidden; }
-.mx-ts { position: absolute; left: 14px; right: 10px; top: 76px; font-size: 12.5px; font-weight: 500; color: #A1A1AA; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mx-tuile.on { background: #F5B544 !important; box-shadow: none; } .mx-tuile.on .mx-tn, .mx-tuile.on .mx-ts { color: #1C1407; } .mx-tuile.on .mx-trond { background: rgba(0,0,0,.14); color: #1C1407; }
 .mx-tuile.hl .mx-tn { color: #A1A1AA; } .mx-tuile.hl .mx-ts { color: #71717A; } .mx-tuile.hl .mx-trond { color: #71717A; }
 .mx-ajout { background: none !important; box-shadow: none; border: 1.5px dashed #3A3A40 !important; }
-.mx-ajout .mx-trond { left: 50%; top: 18px; transform: translateX(-50%); } .mx-ajout .mx-tn { left: 0; right: 0; top: 60px; text-align: center; font-size: 14px; font-weight: 500; color: #A1A1AA; }
 .mx-sec { animation: mhsec .3s; }
-.mx-rien { left: 18px; right: 18px; top: 44px; } .mx-rt { font-size: 20px; font-weight: 600; line-height: 28px; } .mx-rs { font-size: 12.5px; font-weight: 500; color: #A1A1AA; margin-top: 6px; }
-.mx-joue { left: 18px; right: 18px; top: 44px; } .mx-st { font-size: 20px; font-weight: 600; line-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mx-sub { font-size: 12.5px; font-weight: 500; color: #A1A1AA; margin-top: 4px; }
-.mx-ctl { left: 18px; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 12px; }
-.mx-ico { width: 48px; height: 48px; border-radius: 50% !important; background: #25252A !important; display: flex !important; align-items: center; justify-content: center; }
-.mx-ico svg { width: 24px; height: 24px; fill: currentColor; } .mx-grand { width: 58px; height: 58px; background: #F5B544 !important; color: #1C1407 !important; }
-.mx-vol { margin-left: auto; font-size: 17px; font-weight: 700; }
-.mx-agv { left: 18px; right: 16px; top: 38px; font-size: 16px; font-weight: 700; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mx-ags { left: 18px; top: 63px; font-size: 12.5px; font-weight: 500; color: #A1A1AA; line-height: 16px; }
-.mx-plq { left: 18px; top: 38px; font-size: 12px; color: #A1A1AA; line-height: 16px; }
-.mx-plv { left: 18px; right: 12px; top: 54px; font-size: 20px; font-weight: 700; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mx-pls { left: 18px; top: 84px; font-size: 13px; font-weight: 700; color: #F5B544; line-height: 16px; }
-.mx-dep { left: 0; right: 0; height: 49px; display: flex; align-items: center; } .mx-dep:nth-of-type(2) { top: 40px; } .mx-dep:nth-of-type(3) { top: 89px; }
-.mx-di { position: absolute; left: 16px; width: 24px; height: 24px; }
-.mx-dl { position: absolute; left: 50px; font-size: 15px; font-weight: 700; color: #A1A1AA; } .mx-dn { position: absolute; left: 80px; font-size: 17px; font-weight: 700; }
-.mx-de { background: #2A2212; }
-.mx-deq { left: 20px; top: 18px; font-size: 14px; font-weight: 700; color: #F5B544; line-height: 20px; }
-.mx-deic { left: 22px; top: 56px; color: #F5B544; }
-.mx-den { left: 84px; right: 14px; top: 62px; height: 40px; line-height: 40px; font-size: 30px; font-weight: 700; white-space: nowrap; overflow: hidden; }
 .mx-hors { display: flex; align-items: center; gap: 6px; color: #E5484D; font-size: 12px; } .mx-pt { width: 8px; height: 8px; border-radius: 50%; background: #E5484D; }
-/* Accueil « seulement l'important » (t_7b902f57) : bas en grille qui se recompose, pastille colis, carte Baylassan */
-.mx-bas { display: grid; grid-template-rows: 143px 143px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column dense; gap: 10px; }
-.mx-bas > .mx-carte { position: relative; min-width: 0; height: auto; }
-.mx-de.haut .mx-deq { top: 20px; } .mx-de.haut .mx-deic { left: 20px; top: 62px; }
-.mx-de.haut .mx-den { left: 20px; right: 16px; top: 120px; height: auto; font-size: 26px; line-height: 32px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .mx-colis { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 10px; border-radius: 15px; background: #2A2212; color: #F5B544; font-size: 14px; font-weight: 700; white-space: nowrap; }
-.mx-de.loin { background: #1A1A1C; } .mx-de.loin .mx-deq { color: #A1A1AA; } .mx-de.loin .mx-deic { color: #A1A1AA; }
-.mx-byc { left: 18px; right: 16px; top: 40px; bottom: 14px; overflow: hidden; }
-.mx-byp { font-size: 15px; font-weight: 600; line-height: 20px; color: #F4F4F5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.mx-byq { margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: #F5B544; line-height: 16px; }
-.mx-byl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.mx-byi { display: inline-block; padding: 5px 10px; border-radius: 12px; background: #25252A; font-size: 13.5px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+/* v75 : tuiles lampes -18 % (98 -> 80 px), toujours ≥ 48 px de haut pour le doigt */
+.mx-tuile { position: relative; flex: 1 1 0; min-width: 0; height: 80px; border-radius: 18px; background: #1A1A1C !important; box-shadow: inset 0 0 0 1px #2A2A2F; overflow: hidden; }
+.mx-trond { position: absolute; left: 12px; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: #2C2C31; display: flex; align-items: center; justify-content: center; color: #A1A1AA; }
+.mx-tic { width: 18px; height: 18px; }
+.mx-tn { position: absolute; left: 12px; right: 8px; top: 42px; font-size: 15px; font-weight: 600; line-height: 19px; white-space: nowrap; overflow: hidden; }
+.mx-ts { position: absolute; left: 12px; right: 8px; top: 61px; font-size: 12px; font-weight: 500; color: #A1A1AA; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-ajout .mx-trond { left: 50%; top: 12px; transform: translateX(-50%); } .mx-ajout .mx-tn { left: 0; right: 0; top: 48px; text-align: center; font-size: 13.5px; font-weight: 500; color: #A1A1AA; }
+.mx-pr i { font-style: normal; font-size: 12.5px; font-weight: 600; color: #71717A; line-height: 17px; } .mx-pr.on i { color: #F5B544; }
+.mx-pr.on { background: rgba(245,181,68,.10); border-radius: 8px; margin: 0 2px; padding-left: 6px; }
+.mx-pr { padding-left: 6px; }
+/* v75 : bas de l'Accueil = pile de bandeaux longs [étiquette | contenu], hauteur = contenu, jamais de texte coupé */
+.mx-bas { display: flex; flex-direction: column; gap: 10px; }
+.mx-band { position: relative; display: flex; align-items: center; gap: 14px; flex: none; min-width: 0; background: #1A1A1C; border-radius: 18px; padding: 10px 16px; box-sizing: border-box; }
+.mx-blab { flex: none; width: 112px; }
+.mx-bt { font-size: 13.5px; font-weight: 500; color: #A1A1AA; line-height: 18px; } .mx-btw { color: #F4F4F5; font-size: 16px; font-weight: 700; line-height: 21px; }
+.mx-bq { font-size: 14px; font-weight: 700; color: #F5B544; line-height: 18px; margin-top: 2px; } .mx-mu2 { color: #71717A; font-weight: 500; }
+.mx-bc { flex: 1 1 auto; min-width: 0; }
+.mx-agv { font-size: 17px; font-weight: 700; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mx-ags { font-size: 12.5px; font-weight: 500; color: #A1A1AA; line-height: 16px; margin-top: 2px; } .mx-ags:empty { display: none; }
+.mx-byp { font-size: 15.5px; font-weight: 600; line-height: 21px; color: #F4F4F5; }
+.mx-byr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.mx-byq { font-size: 11.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #F5B544; line-height: 16px; margin-right: 4px; }
+.mx-byl { display: contents; }
+.mx-byi { display: inline-block; padding: 4px 10px; border-radius: 12px; background: #25252A; font-size: 13.5px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.mx-lect .mx-bc { display: flex; flex-direction: column; justify-content: center; }
+.mx-st { font-size: 18px; font-weight: 600; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-sub { font-size: 12.5px; font-weight: 500; color: #A1A1AA; margin-top: 2px; line-height: 16px; }
+.mx-ctl { flex: none; display: flex; align-items: center; gap: 10px; }
+.mx-ico { width: 44px; height: 44px; border-radius: 50% !important; background: #25252A !important; display: flex !important; align-items: center; justify-content: center; }
+.mx-ico svg { width: 22px; height: 22px; fill: currentColor; } .mx-grand { width: 52px; height: 52px; background: #F5B544 !important; color: #1C1407 !important; }
+.mx-vol { width: 52px; text-align: right; font-size: 16px; font-weight: 700; }
+/* départs (toujours) + déchets (toujours) : côte à côte, ou empilés quand il reste de la place */
+.mx-pied { display: flex; gap: 10px; flex: none; min-height: 54px; } .mx-pied > .mx-band { flex: 1 1 0; }
+.mx-pied > .mx-tr { flex-grow: 1.25; }
+.mx-pied.empile { flex-direction: column; } .mx-pied.empile > .mx-de { flex: none; height: 54px; } .mx-pied.empile > .mx-tr { flex: 1 1 auto; }
+.mx-deps { display: flex; flex-direction: column; gap: 4px; } .mx-tr.liste .mx-deps { gap: 10px; }
+.mx-dep { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mx-di { width: 22px; height: 22px; flex: none; }
+.mx-dl { width: 30px; flex: none; font-size: 14.5px; font-weight: 700; color: #A1A1AA; }
+.mx-dns { display: flex; align-items: baseline; gap: 18px; white-space: nowrap; min-width: 0; }
+.mx-dn { font-size: 17px; font-weight: 700; line-height: 22px; } .mx-dn2 { color: #D4D4D8; font-weight: 600; }
+.mx-dn small { font-size: 12.5px; font-weight: 500; color: #71717A; margin-left: 5px; } .mx-dn em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #E5484D; margin-left: 4px; }
+.mx-tr.grand .mx-deps { gap: 22px; } .mx-tr.grand .mx-dep { gap: 12px; }
+.mx-tr.grand .mx-dn { font-size: 28px; line-height: 36px; } .mx-tr.grand .mx-dn small { font-size: 14px; } .mx-tr.grand .mx-dn em { font-size: 14px; }
+.mx-tr.grand .mx-di { width: 32px; height: 32px; } .mx-tr.grand .mx-dl { width: 40px; font-size: 18px; } .mx-tr.grand .mx-dns { gap: 34px; }
+.mx-tr.grand .mx-bt { font-size: 15px; } .mx-tr.grand .mx-bq { font-size: 15px; }
+.mx-de { background: #2A2212; gap: 10px; white-space: nowrap; padding: 0 16px; }
+.mx-deic { display: inline-flex; color: #F5B544; flex: none; } .mx-i24 { width: 24px; height: 24px; }
+.mx-den { font-size: 17px; font-weight: 700; line-height: 22px; flex: none; }
+.mx-dec { font-size: 14px; font-weight: 500; color: #D9C08A; line-height: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mx-de.loin { background: #1A1A1C; } .mx-de.loin .mx-deic { color: #A1A1AA; } .mx-de.loin .mx-dec { color: #A1A1AA; }
 
 /* ---------- Fenêtre lampe façon Home Assistant (t_d3db6a9b, widgets/mm-fenetre.js) ---------- */
 .mf-fond { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; }
