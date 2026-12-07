@@ -73,7 +73,7 @@ const z0 = (box) => { const pg = box.closest('.page'); return Math.max(0.3, ((pg
 function dansPlage(o) {
   const m = (s) => { const x = /^(\d{1,2})[:h.]?(\d{2})?$/.exec(String(s || '').trim()); return x ? +x[1] * 60 + (+x[2] || 0) : null; };
   const de = m(o.de), a = m(o.a); if (de == null || a == null) return true;
-  const t = new Date(), n = t.getHours() * 60 + t.getMinutes();
+  const t = new Date(), f = m(globalThis.mmHeureSimulee), n = f != null ? f : t.getHours() * 60 + t.getMinutes(); // mm83 : heure forcée par mmSimuler({_heure}) (tests)
   return de <= a ? n >= de && n < a : n >= de || n < a;
 }
 export function widget(def) {
@@ -197,6 +197,27 @@ W.mmmeteo = widget({
   monter(c) { monterMeteo(c, c.el); },
   dessiner(c) { dessinerMeteo(c); },
   actif: () => !!(E || {}).ext,
+});
+
+// ================================================================ PRÉVISION (mm83) : météo des prochaines heures
+// une colonne par heure (heure, icône, température) ; autant d'heures que la largeur en laisse (pont : meteo.heures)
+W.mmprevision = widget({
+  classe: 'mxw-prev',
+  taille: (lw, lh) => (lh >= 96 ? 'grand' : lh >= 58 ? 'moyen' : 'petit'),
+  toucher: () => 'page:mm-maison',
+  monter(c) {
+    // comme un bandeau : titre à gauche, une colonne par heure à droite (petit : heure, icône et degrés sur une ligne)
+    c.l = h('div', 'mxw-prevl'); c.k = null;
+    c.el.append(h('div', 'mx-band mxw-prevb', c.taille === 'petit' ? null : h('div', 'mx-blab', h('div', 'mx-bt', c.o.titre || 'Météo'), h('div', 'mx-bq', 'à venir')), c.l));
+  },
+  dessiner(c) {
+    const place = c.lw - (c.taille === 'petit' ? 32 : 210), col = c.taille === 'petit' ? 96 : 62;
+    const H = (((E || {}).meteo || {}).heures || []).slice(0, Math.max(2, Math.min(12, Math.floor(place / col))));
+    const k = JSON.stringify(H) + c.taille + H.length;
+    if (k === c.k) return; c.k = k;
+    c.l.replaceChildren(...(H.length ? H.map((x) => h('div', 'mxw-prevh', h('span', 'mxw-prevhh', x.h || ''), icone(aIcone(x.ic) ? x.ic : 'nuage', 'mx-i20'), h('b', null, x.t != null ? Math.round(x.t) + '°' : '—'))) : [h('div', 'mx-mu', 'Prévision indisponible')]));
+  },
+  actif: () => ((((E || {}).meteo || {}).heures) || []).length > 0,
 });
 
 // ================================================================ VOYAGE
@@ -448,7 +469,36 @@ const SOURCES = {
       if (c.n) c.n.textContent = C.visible ? 'Livré' : '';
     },
   },
+  // mm83 : contenus de remplissage (zone « remplie par priorité ») — affichage seul, rien n'est commandé
+  lampes: {
+    titre: 'Lumières', page: 'page:mm-lumieres', actif: () => { const L = acc().lampes || {}; return (L.n_on || 0) > 0 || !!L.tv; },
+    monter(c) {
+      c.v = h('div', 'mx-agv'); c.q = h('div', 'mx-bq');
+      if (c.taille === 'petit') c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-bq', icone('mn_lampe', 'mx-i18')), h('div', 'mx-bc', c.v)));
+      else c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-blab', h('div', 'mx-bt', c.o.titre || 'Allumé'), c.q), h('div', 'mx-bc mx-agv', c.v)));
+    },
+    dessiner(c) {
+      const L = acc().lampes || {}, on = (L.tuiles || []).filter((x) => x.on && !x.hl).map((x) => x.nom);
+      if (L.tv) on.push('TV');
+      c.v.textContent = on.length ? on.join(' · ') : 'Tout est éteint';
+      c.q.textContent = L.texte || '';
+    },
+  },
+  enroute: {
+    titre: 'Colis en route', page: 'page:mm-colis', actif: () => enRoute().length > 0,
+    monter(c) {
+      c.v = h('div', 'mx-agv'); c.q = h('div', 'mx-bq');
+      if (c.taille === 'petit') c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-bq', icone('co_colis', 'mx-i18')), h('div', 'mx-bc', c.v)));
+      else c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-blab', h('div', 'mx-bt', c.o.titre || 'En route'), c.q), h('div', 'mx-bc mx-agv', c.v)));
+    },
+    dessiner(c) {
+      const L = enRoute(), p = L[0] || {};
+      c.v.textContent = p.court ? p.court + (p.statut ? ' · ' + p.statut : '') : 'Aucun colis en route';
+      c.q.textContent = L.length > 1 ? L.length + ' colis' : (p.transporteur || '');
+    },
+  },
 };
+const enRoute = () => (((E || {}).colis || {}).colis || []).filter((x) => !x.livre);
 const src = (c) => SOURCES[c.o.source] || SOURCES.dechets;
 W.mmbandeau = widget({
   classe: 'mxw-bandeau',

@@ -797,3 +797,14 @@ body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
 .tw-apps[data-taille=petit] .tw-ct, .tw-entrees[data-taille=petit] .tw-ct, .tw-minut[data-taille=petit] .tw-ct, .tw-chaines[data-taille=petit] .tw-ct { display: none; }
 .tw-apps[data-taille=petit], .tw-entrees[data-taille=petit], .tw-minut[data-taille=petit], .tw-chaines[data-taille=petit] { padding: 8px 10px; }
 .tw-grille > * { min-height: 0; } .tw-minut .tw-g3 { max-height: none; } .tw-tout { max-height: none; }
+/* ================= mm83 : zone remplie par priorité (mm-remplir.js) + prévision par heure ================= */
+.mmr { position: absolute; inset: 0; }
+.mmr > .w { position: absolute; margin: 0; }
+.mxw-prevb { align-items: center; }
+.mxw-prevl { flex: 1 1 auto; display: flex; justify-content: space-between; gap: 4px; min-width: 0; }
+.mxw-prevh { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #A1A1AA; }
+.mxw-prevh .mxw-prevhh { font-size: 12.5px; font-weight: 600; white-space: nowrap; line-height: 1.1; }
+.mxw-prevh b { font-size: 16px; font-weight: 700; color: #F4F4F5; line-height: 1.1; }
+.mxw-prev[data-taille=petit] .mxw-prevh { flex-direction: row; justify-content: center; gap: 5px; }
+.mxw-prev[data-taille=grand] .mxw-prevh { gap: 6px; } .mxw-prev[data-taille=grand] .mxw-prevh b { font-size: 21px; }
+.mxw-prev[data-taille=grand] .mxw-prevhh { font-size: 14.5px; } .mxw-prev[data-taille=grand] .mx-i20 { width: 28px; height: 28px; }

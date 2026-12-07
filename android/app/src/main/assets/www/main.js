@@ -31,6 +31,7 @@ import './widgets/mm-lumieres.js';
 import './widgets/mm-prieres.js';
 import './widgets/mm-tv.js';
 import './widgets/mm-tvw.js';
+import './widgets/mm-remplir.js';
 import './widgets/mm-nav.js';
 import './widgets/appel.js';
 import './widgets/slack.js';

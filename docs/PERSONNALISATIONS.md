@@ -109,3 +109,9 @@ sans aucune commande). Copie dans le workspace de la carte t_afa2329c, dossier `
 - Sauvegarde de la config des pages (avant toute mise à jour) : `sh /root/pb-sauve-config.sh`
 - Agent officiel + config sauvegardée : `sh /root/pb-retour-agent.sh`
 - APK précédent (reconstruit avec un versionCode plus haut) : `sh /root/pb-retour-apk.sh`
+
+## mm83 — Zone remplie par priorité (t_85af35fd, 07.12.2026)
+- Nouveau widget `mmremplir` (`www/widgets/mm-remplir.js`) : liste ordonnée de widgets (éditeur Smart Stack réutilisé, 20 max) ; chaque enfant garde sa condition « Quand l'afficher » et reçoit « Place dans la zone » (hauteur en lignes, largeur pleine/2/3/demi/tiers). Le moteur range dans l'ordre, réduit à 1 ligne avant d'abandonner, cache ce qui ne rentre pas, étire le reste : jamais de vide, jamais de surcharge.
+- `mmprevision` (prévision par heure, `meteo.heures` du pont) ; sources bandeau `lampes` (affichage seul) et `enroute`.
+- `window.mmSimuler(etat)` (mm-audio.js) : banc de test, fusion locale sur l'état du pont, `_heure` force la plage horaire ; `null` = réel.
+- Agent : `StackWidgets.cs` (mmremplir = conteneur comme stack), `settings.html` (max et `childOptions` par option, nom de ligne avec la source).

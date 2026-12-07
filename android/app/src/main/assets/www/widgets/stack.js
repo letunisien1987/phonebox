@@ -2,7 +2,7 @@ import { h, haptic, t, tp } from '../main.js';
 import { W } from '../registry.js';
 
 /** The cards a Smart Stack shows: its list parsed, without nested stacks or commands, and without cards turned off. */
-export function parseWidgets(raw) {
+export function parseWidgets(raw, max = 12) { // mm83 : max réglable (zone remplie par priorité : 20)
   let list = [];
   if (Array.isArray(raw)) {
     list = raw;
@@ -23,7 +23,7 @@ export function parseWidgets(raw) {
     ];
   }
 
-  const normalized = list.slice(0, 12).map((item, index) => {
+  const normalized = list.slice(0, max).map((item, index) => {
     if (!item) return null;
     if (typeof item === 'object') {
       if (!item.type) return null;

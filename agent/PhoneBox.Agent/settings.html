@@ -1801,7 +1801,7 @@ function defaultOptions(type) {
 function setWOpt(w, key, val) { w.options = { ...(w.options || {}), [key]: val }; changed(); renderCanvas(); }
 
 function getStackItems(w, o) {
-  const raw = optVal(w, o);
+  const raw = optVal(w, o), max = (o && o.max) || 12; // mm83 : max réglable par l'option
   let list = [];
   if (Array.isArray(raw)) {
     list = raw;
@@ -1813,7 +1813,7 @@ function getStackItems(w, o) {
       list = s.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean);
     }
   }
-  return list.slice(0, 12).map((item, index) => {
+  return list.slice(0, max).map((item, index) => {
     if (!item) return null;
     if (typeof item === 'object') {
       return {
@@ -2501,8 +2501,8 @@ function renderStackWidgetsOption(w, o) {
   };
 
   const add = (type, atIdx = -1) => {
-    if (items.length >= 12) { toast(t('s.js.stackFull'), true); return; }
-    if (!type || ['stack', 'command'].includes(type) || !catalog.widgets.some((cw) => cw.type === type)) return;
+    if (items.length >= (o.max || 12)) { toast(t('s.js.stackFull'), true); return; }
+    if (!type || ['stack', 'command', w.type].includes(type) || !catalog.widgets.some((cw) => cw.type === type)) return;
     const newItem = { id: `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, type, enabled: true, options: defaultOptions(type) };
     let newIdx;
     if (atIdx >= 0 && atIdx <= items.length) {
@@ -2575,7 +2575,12 @@ function renderStackWidgetsOption(w, o) {
         onchange: (e) => { e.stopPropagation(); item.enabled = e.target.checked; save(); }
       }),
       h('span', { class: 'stack-row-ico' }, rich(d.icon)),
-      h('span', { class: 'stack-row-name', title: 'Click to edit settings' }, d.name),
+      // mm83 : le nom montre aussi le réglage qui distingue deux widgets du même type (ex. « Bandeau · Colis »)
+      h('span', { class: 'stack-row-name', title: 'Click to edit settings' }, d.name + (() => {
+        const src = (d.options || []).find((x) => x.key === 'source' && Array.isArray(x.choices));
+        const v = src && (item.options || {}).source, c = v && src.choices.find((x) => (Array.isArray(x) ? x[0] : x.value ?? x) === v);
+        return c ? ' · ' + (Array.isArray(c) ? c[1] : c.label ?? v) : '';
+      })()),
       h('span', { class: 'stack-row-chevron', title: isOpen ? 'Close settings' : 'Open settings' }, icon(isOpen ? 'chevron-down' : 'chevron-right')),
       h('div', { class: 'stack-row-actions' },
         h('button', { type: 'button', class: 'stack-btn-sm', title: 'Move up', disabled: i === 0, onclick: (e) => { e.stopPropagation(); move(i, i - 1); } }, icon('chevron-up')),
@@ -2587,7 +2592,8 @@ function renderStackWidgetsOption(w, o) {
 
     if (isOpen) {
       const subW = { type: item.type, options: item.options || {} };
-      const subOptions = (d.options || []).filter((opt) => opt.key !== 'widgets');
+      // mm83 : un conteneur peut ajouter ses propres réglages à chaque enfant (zone remplie : hauteur, largeur)
+      const subOptions = [...(d.options || []).filter((opt) => opt.key !== 'widgets'), ...(o.childOptions || [])];
       const configBox = h('div', { class: 'stack-sub-config' },
         h('div', { class: 'stack-sub-header' },
           h('span', { style: { fontWeight: '600', fontSize: '12px', color: 'var(--accent)' } }, icon('settings', 'm'), rich(`${d.icon} ` + tcv('{name} settings', { name: tc(d.name) }))),

@@ -1183,6 +1183,364 @@
   ]
  },
  {
+  "type": "mmprevision",
+  "category": "Ma Maison",
+  "name": "Prévision par heure",
+  "icon": "🌦️",
+  "desc": "Ma Maison. Météo des prochaines heures (heure, ciel, température), autant d’heures que la largeur permet (données du pont).",
+  "w": 6,
+  "h": 1,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (prévision reçue)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "type": "mmpriere",
   "category": "Ma Maison",
   "name": "Prière",
@@ -2704,6 +3062,14 @@
      [
       "colis",
       "Colis"
+     ],
+     [
+      "lampes",
+      "Lumières allumées (affichage seul)"
+     ],
+     [
+      "enroute",
+      "Colis en route"
      ]
     ]
    },
@@ -4452,6 +4818,209 @@
       "Ouvrir la page TV"
      ]
     ]
+   }
+  ]
+ },
+ {
+  "type": "mmremplir",
+  "category": "Ma Maison",
+  "name": "Zone remplie par priorité",
+  "icon": "🧩",
+  "desc": "Ma Maison. Une liste ordonnée de widgets (en premier = plus important). Montre dans l’ordre ceux qui sont visibles (chacun garde sa condition « Quand l’afficher ») jusqu’à ce que la zone soit pleine, cache ce qui ne rentre pas et étire le reste : la page n’est jamais vide ni trop chargée.",
+  "w": 12,
+  "h": 6,
+  "minW": 2,
+  "minH": 2,
+  "options": [
+   {
+    "key": "widgets",
+    "label": "Widgets, du plus important au moins important",
+    "type": "stack-widgets",
+    "max": 20,
+    "default": [
+     {
+      "id": "colis",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "colis",
+       "taille": "moyen",
+       "affichage": "actif",
+       "toucher": "page:mm-colis",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "agenda",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "agenda",
+       "taille": "moyen",
+       "affichage": "actif",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "ecole",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "baylassan",
+       "taille": "moyen",
+       "affichage": "plage",
+       "de": "07:00",
+       "a": "09:00",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "dechets",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "dechets",
+       "taille": "moyen",
+       "affichage": "actif",
+       "toucher": "page:mm-dechets",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "departs",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "departs",
+       "_lignes": 1.6,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "meteo",
+      "type": "mmmeteo",
+      "enabled": true,
+      "options": {
+       "taille": "grand",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "prevision",
+      "type": "mmprevision",
+      "enabled": true,
+      "options": {
+       "affichage": "actif",
+       "_lignes": 1.4,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "lampes",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "lampes",
+       "taille": "moyen",
+       "affichage": "actif",
+       "toucher": "page:mm-lumieres",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "enceintes",
+      "type": "mmenceintes",
+      "enabled": true,
+      "options": {
+       "affichage": "actif",
+       "_lignes": 1,
+       "_largeur": "pleine"
+      }
+     },
+     {
+      "id": "voyage",
+      "type": "mmvoyage",
+      "enabled": true,
+      "options": {
+       "taille": "moyen",
+       "affichage": "actif",
+       "_lignes": 1.2,
+       "_largeur": "demi"
+      }
+     },
+     {
+      "id": "enroute",
+      "type": "mmbandeau",
+      "enabled": true,
+      "options": {
+       "source": "enroute",
+       "taille": "moyen",
+       "affichage": "actif",
+       "toucher": "page:mm-colis",
+       "_lignes": 1.2,
+       "_largeur": "demi"
+      }
+     }
+    ],
+    "childOptions": [
+     {
+      "key": "_lignes",
+      "label": "Hauteur dans la zone (lignes)",
+      "type": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 12,
+      "step": 0.1,
+      "section": "Place dans la zone"
+     },
+     {
+      "key": "_largeur",
+      "label": "Largeur dans la zone",
+      "type": "select",
+      "default": "pleine",
+      "choices": [
+       [
+        "pleine",
+        "Toute la largeur"
+       ],
+       [
+        "deuxtiers",
+        "Deux tiers"
+       ],
+       [
+        "demi",
+        "Moitié"
+       ],
+       [
+        "tiers",
+        "Un tiers"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "ligne",
+    "label": "Hauteur d’une ligne (px, comme un bandeau)",
+    "type": "number",
+    "default": 76,
+    "min": 20,
+    "max": 400,
+    "section": "Zone"
+   },
+   {
+    "key": "ecart",
+    "label": "Écart entre deux widgets (px)",
+    "type": "number",
+    "default": 10,
+    "min": 0,
+    "max": 60
    }
   ]
  }

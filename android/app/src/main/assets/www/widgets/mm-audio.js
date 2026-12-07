@@ -14,7 +14,22 @@ const enCours = (p) => {
   el.classList.add('pb-encours');
   return p.finally(() => el.classList.remove('pb-encours'));
 };
-export const mmEtat = () => {
+// mm83 : banc de test — window.mmSimuler({accueil: {colis: {visible: true}}}) force des données (fusion profonde sur
+// l'état du pont, rien n'est envoyé à la maison) ; window.mmSimuler(null) revient au vrai état. Sert aux tests
+// « page jamais vide » (aucune carte, toutes, la moitié) sur la vraie tablette par CDP (mm-js.sh).
+let simu = null, simuDe = null, simuVue = null;
+const fusion = (a, b) => {
+  if (!b || typeof b !== 'object' || Array.isArray(b) || !a || typeof a !== 'object' || Array.isArray(a)) return b;
+  const r = { ...a }; for (const k of Object.keys(b)) r[k] = fusion(a[k], b[k]); return r;
+};
+const avecSimu = (n) => {
+  if (!simu || !n) return n;
+  if (simuDe !== n || !simuVue) { simuDe = n; simuVue = fusion(n, simu); }
+  return simuVue;
+};
+window.mmSimuler = (s) => { simu = s || null; globalThis.mmHeureSimulee = (s && s._heure) || null; simuVue = null; etatT = 0; etatNeuf = true; window.dispatchEvent(new Event('pb-reveil')); return !!simu; };
+export const mmEtat = () => mmEtatPont().then(avecSimu);
+const mmEtatPont = () => {
   if (etatObj && performance.now() - etatT < 700) return Promise.resolve(etatObj);
   if (etatP) return etatP;
   etatP = (async () => {
