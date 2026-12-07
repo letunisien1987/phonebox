@@ -2385,7 +2385,8 @@ function renderPalette() {
 
 function addWidget(d) {
   const p = curPage();
-  const spot = newWidgetSpot(p, d.w, d.h, d.minW, d.minH);
+  // grille fine (×g) : la taille du catalogue est en cases normales, on la convertit en petites cases
+  const g = editGrain(), spot = newWidgetSpot(p, (d.w || 1) * g, (d.h || 1) * g, (d.minW || 1) * g, (d.minH || 1) * g);
   if (!spot) { toast(t('s.js.noFreeSpace'), true); return; }
   p.widgets.push({ id: '', type: d.type, ...spot, options: defaultOptions(d.type) });
   tidyUpright(p);

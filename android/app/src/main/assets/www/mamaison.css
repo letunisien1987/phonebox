@@ -701,3 +701,15 @@ body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
 /* météo seule : la ligne v75, centrée verticalement dans sa case */
 .mxw-meteo { display: flex; flex-direction: column; justify-content: center; padding: 0 7px; }
 .mxw-meteo[data-taille=petit] .mx-mt { margin-right: 0; }
+/* départs en petit : seulement les lignes et le prochain départ (pas la colonne « Départs → Bienne ») */
+.mxw-bandeau[data-source=departs][data-taille=petit] .mx-blab { display: none; }
+.mxw-bandeau[data-source=departs] .mx-dns { overflow: hidden; white-space: nowrap; }
+/* bandeaux en petit : une seule ligne, le texte coupé proprement (…) au lieu de déborder */
+.mxw-bandeau[data-taille=petit] .mx-band { min-width: 0; }
+.mxw-bandeau[data-taille=petit] .mx-band > * { min-width: 0; }
+.mxw-bandeau[data-taille=petit] .mx-band :is(.mx-bc, .mx-den, .mx-byp, .mx-agt) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; }
+.mxw-bandeau[data-taille=petit] .mx-blab { flex: 0 0 auto; }
+.mxw-bandeau[data-taille=petit] .mx-by .mx-blab { display: flex; gap: 8px; align-items: baseline; width: auto; flex-basis: auto; margin-right: 14px; }
+.mxw-enc[data-taille=moyen] .mx-band { min-width: 0; }
+.mxw-bandeau[data-taille=petit] .mx-ag .mx-agv { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mxw-bandeau[data-taille=petit] .mx-ag > .mx-bq { flex: 0 0 auto; margin-right: 12px; }

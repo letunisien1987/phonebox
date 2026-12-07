@@ -405,7 +405,9 @@ const SOURCES = {
     },
     dessiner(c) {
       const C = acc().colis || {};
-      c.t.textContent = C.texte || 'Aucun colis';
+      // petit = seulement le nombre (« 1 colis ») ; moyen/grand = la phrase complète du pont
+      const tx = C.texte || 'Aucun colis';
+      c.t.textContent = c.taille === 'petit' ? (tx.match(/^\d+\s+colis/i) || [tx])[0] : tx;
       if (c.n) c.n.textContent = C.visible ? 'Livré' : '';
     },
   },
