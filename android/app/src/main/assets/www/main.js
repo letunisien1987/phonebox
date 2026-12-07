@@ -29,6 +29,7 @@ import './widgets/mm-accueil.js';
 import './widgets/mm-lumieres.js';
 import './widgets/mm-prieres.js';
 import './widgets/mm-tv.js';
+import './widgets/mm-nav.js';
 import './widgets/appel.js';
 import './widgets/slack.js';
 import './widgets/klipper.js';
@@ -2106,6 +2107,8 @@ export function buildLayout() {
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
+    // Ma Maison : une page « mm:… » est une toile plein écran (sans marge ni écart de grille PhoneBox)
+    if (p.widgets.length === 1 && /^mm:/.test(p.widgets[0].options?.text || '')) sec.classList.add('mm-toile');
     pager.appendChild(sec);
   });
   // a new layout keeps the page that was showing; the first one (the app just opened), or one without that page, starts
@@ -2811,6 +2814,7 @@ export function onScroll() {
   if (p === curPage) return;
   const prev = curPage;
   curPage = p;
+  window.dispatchEvent(new CustomEvent('mm-page', { detail: pages[p]?.id })); // Ma Maison : la barre de gauche suit la page
   // a smooth goPage() over several pages passes the ones between: they are still its move, until it lands or runs out
   const going = !!goingTo && Date.now() < goingTo.until;
   if (!going || goingTo.page === p) goingTo = null;
