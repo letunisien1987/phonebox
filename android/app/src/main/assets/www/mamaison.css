@@ -808,3 +808,14 @@ body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
 .mxw-prev[data-taille=petit] .mxw-prevh { flex-direction: row; justify-content: center; gap: 5px; }
 .mxw-prev[data-taille=grand] .mxw-prevh { gap: 6px; } .mxw-prev[data-taille=grand] .mxw-prevh b { font-size: 21px; }
 .mxw-prev[data-taille=grand] .mxw-prevhh { font-size: 14.5px; } .mxw-prev[data-taille=grand] .mx-i20 { width: 28px; height: 28px; }
+
+/* ================= mm84 : texte jamais coupé (règle de la brique, voir ajuster() dans mm-cartes.js) ================= */
+.mxw .aj { white-space: normal !important; text-overflow: clip !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2 !important; line-height: 1.15 !important; overflow: hidden; height: auto !important; max-height: none !important; }
+.mxw .aj3 { -webkit-line-clamp: 3 !important; }
+.mxw.aj-pt .aj { font-size: .82em !important; }
+/* prière en grand : prochaine iqama en grand, tableau des 5 prières ancré en bas de la carte (aucun vide) */
+.mxw-priere[data-taille=grand] .mxw-iqg { left: 18px; right: 18px; top: 88px; bottom: 82px; display: flex; align-items: center; gap: 12px; color: #F5B544; }
+.mxw-priere[data-taille=grand] .mxw-iqg span { font-size: 15px; font-weight: 600; color: #A1A1AA; }
+.mxw-priere[data-taille=grand] .mxw-iqg b { font-size: 30px; font-weight: 700; line-height: 34px; font-variant-numeric: tabular-nums; }
+.mxw-priere[data-taille=grand] .mx-trait { top: auto; bottom: 76px; }
+.mxw-priere[data-taille=grand] .mx-prrang { top: auto; bottom: 12px; }

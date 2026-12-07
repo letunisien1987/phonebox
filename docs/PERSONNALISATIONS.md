@@ -115,3 +115,10 @@ sans aucune commande). Copie dans le workspace de la carte t_afa2329c, dossier `
 - `mmprevision` (prévision par heure, `meteo.heures` du pont) ; sources bandeau `lampes` (affichage seul) et `enroute`.
 - `window.mmSimuler(etat)` (mm-audio.js) : banc de test, fusion locale sur l'état du pont, `_heure` force la plage horaire ; `null` = réel.
 - Agent : `StackWidgets.cs` (mmremplir = conteneur comme stack), `settings.html` (max et `childOptions` par option, nom de ligne avec la source).
+
+## mm84 — Texte jamais coupé, compte des lampes, carte prière pleine (t_cb482436, 07.12.2026)
+- `mm-cartes.js` `widget()` : règle de la brique `ajuster()` après chaque dessin : si un élément (overflow caché / ellipse / lignes limitées) ne montre pas tout son texte (scrollWidth > clientWidth ou scrollHeight > clientHeight), essais dans l'ordre : 2 lignes, 3 lignes, contenu raccourci (`court: true` dans la source du bandeau → `c.court`), police réduite. Plus de « … » visible. `window.mmCoupes()` = mesure des textes coupés de la page affichée (ellipse comprise), utilisée par les tests.
+- Bandeau `lampes` : compte calculé avec les mêmes tuiles que les noms (« Couloir (2) », « 3 allumées »).
+- Bandeau `enroute` : nom + statut ; si ça ne rentre pas en 2-3 lignes, nom seul.
+- `mmpriere` grande : ligne « Iqama » en grand (prochaine prière) ; tableau des 5 prières ancré en bas de la carte (aucun vide).
+- Fichiers : `www/widgets/mm-cartes.js`, `www/mamaison.css` (fin de fichier), version 0.10.13-mm84.

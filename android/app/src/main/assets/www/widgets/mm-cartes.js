@@ -76,6 +76,45 @@ function dansPlage(o) {
   const t = new Date(), f = m(globalThis.mmHeureSimulee), n = f != null ? f : t.getHours() * 60 + t.getMinutes(); // mm83 : heure forcée par mmSimuler({_heure}) (tests)
   return de <= a ? n >= de && n < a : n >= de || n < a;
 }
+// mm84 : RÈGLE DE LA BRIQUE — un texte ne finit jamais en « … » ni coupé. Si un élément ne peut pas afficher tout son texte
+// (scrollWidth > clientWidth, ou plus haut que sa boîte en lignes limitées), on essaie dans l'ordre :
+// 1) 2 lignes (puis 3) à la place d'une, 2) le contenu raccourci proprement (def.court : c.court = true, le widget se redessine
+// plus court), 3) police réduite. Chaque étape est re-mesurée ; on s'arrête dès que tout rentre.
+const coupe = (n) => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1;
+// éléments dont le texte est limité (overflow caché, ellipse ou lignes limitées) : seuls candidats à la coupure
+function candidats(el) {
+  const r = [];
+  for (const n of el.querySelectorAll('*')) {
+    if (!n.firstChild || !(n.textContent || '').trim() || n.children.length > 3) continue;
+    const cs = getComputedStyle(n);
+    if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.textOverflow === 'ellipsis') r.push(n);
+  }
+  return r;
+}
+export const mmCoupes = (racine) => candidats(racine).filter((n) => n.offsetParent !== null && coupe(n)).map((n) => ({ cls: n.className, txt: (n.textContent || '').slice(0, 60), sw: n.scrollWidth, cw: n.clientWidth, sh: n.scrollHeight, ch: n.clientHeight }));
+// mesure automatique (tests CDP) : window.mmCoupes() = tous les textes coupés (ellipse ou lignes limitées) de la page affichée
+window.mmCoupes = (racine) => mmCoupes(racine || [...document.querySelectorAll('.page')].find((p) => p.offsetParent !== null && !p.hidden) || document.body);
+function ajuster(el, c, def, redessiner) {
+  if (!el.offsetWidth) return; // pas encore posé ou caché : la mesure se refera au prochain redimensionnement
+  const signe = el.textContent + '|' + el.offsetWidth + 'x' + el.offsetHeight;
+  if (el._ok === signe) return; // rien ne coupait pour ce texte et cette taille : pas de re-mesure
+  const trouve = () => candidats(el).filter(coupe);
+  const nettoyer = () => { for (const n of el.querySelectorAll('.aj')) n.classList.remove('aj', 'aj3', 'aj4'); el.classList.remove('aj-pt'); };
+  nettoyer();
+  let tr = trouve();
+  if (tr.length) {
+    // 1) 2 lignes, 2) 3 lignes
+    for (const niv of ['aj', 'aj3']) { for (const n of tr) n.classList.add('aj', niv === 'aj3' ? 'aj3' : 'aj'); tr = trouve(); if (!tr.length) break; }
+    // 3) contenu raccourci
+    if (tr.length && def.court && !c.court) {
+      c.court = true; nettoyer(); redessiner(); tr = trouve();
+      if (tr.length) for (const niv of ['aj', 'aj3']) { for (const n of tr) n.classList.add('aj', niv === 'aj3' ? 'aj3' : 'aj'); tr = trouve(); if (!tr.length) break; }
+    }
+    // 4) police réduite
+    if (tr.length) { el.classList.add('aj-pt'); tr = trouve(); }
+  } else el._ok = signe;
+  el.dataset.coupe = String(tr.length);
+}
 export function widget(def) {
   return {
     bare: true, needs: [],
@@ -95,9 +134,11 @@ export function widget(def) {
         if (t !== c.taille) { c.taille = t; el.dataset.taille = t; el.replaceChildren(); def.monter(c); }
         dessiner();
       };
-      function dessiner() {
+            function dessiner() {
         if (!c.taille) return;
+        c.court = false;
         def.dessiner(c);
+        ajuster(el, c, def, () => def.dessiner(c));
         // affichage conditionnel : « si actif » (décision du pont) ou plage horaire ; la page se recompose sans trou
         const vis = o.affichage === 'actif' ? (E ? !!def.actif(c) : true) : o.affichage === 'plage' ? dansPlage(o) : true;
         const cacher = !vis && (!PREVIEW || MM_RENDU);
@@ -240,10 +281,10 @@ W.mmpriere = widget({
   toucher: () => 'page:mm-prieres',
   monter(c) {
     c.mos = h('div', 'mx-prmos'); c.nom = h('span', 'mx-prnom'); c.heure = h('span', 'mx-prheure'); c.info = h('div', 'mx-prinfo');
-    c.iq = h('div', 'mxw-priq'); c.rang = h('div', 'mx-prrang');
+    c.iq = h('div', 'mxw-priq'); c.rang = h('div', 'mx-prrang'); c.iqg = h('div', 'mxw-iqg');
     const titre = h('div', 'mx-titre', c.o.titre || 'Prochaine prière');
     c.el.append(h('div', 'mx-carte mx-prie mxw-carte', titre, c.taille === 'petit' ? null : c.mos, h('div', 'mx-prl', c.nom, c.heure), c.info,
-      c.taille === 'moyen' ? c.iq : null, c.taille === 'grand' ? h('div', 'mx-trait') : null, c.taille === 'grand' ? c.rang : null));
+      c.taille === 'moyen' ? c.iq : null, c.taille === 'grand' ? c.iqg : null, c.taille === 'grand' ? h('div', 'mx-trait') : null, c.taille === 'grand' ? c.rang : null));
   },
   dessiner(c) {
     const P = (E || {}).prieres || {}, pn = P.prochaine || {}, A = acc().priere || {};
@@ -252,6 +293,8 @@ W.mmpriere = widget({
     c.info.textContent = A.dans || '';
     const L = A.liste || [], pro = L.find((x) => x.prochaine) || {};
     c.iq.textContent = pro.iq_txt ? 'Iqama ' + pro.iq_txt : '';
+    c.iqg.replaceChildren(h('span', null, 'Iqama'), h('b', null, pro.iq_txt || '—'));
+    c.iqg.style.display = pro.iq_txt ? '' : 'none';
     if (c.taille === 'grand' && L.length) c.rang.replaceChildren(...L.map((x) => h('div', 'mx-pr' + (x.prochaine ? ' on' : ''), h('span', null, x.nom), h('b', null, x.adhan), h('i', null, x.iq_txt))));
   },
   actif: () => true,
@@ -471,21 +514,24 @@ const SOURCES = {
   },
   // mm83 : contenus de remplissage (zone « remplie par priorité ») — affichage seul, rien n'est commandé
   lampes: {
-    titre: 'Lumières', page: 'page:mm-lumieres', actif: () => { const L = acc().lampes || {}; return (L.n_on || 0) > 0 || !!L.tv; },
+    court: true, titre: 'Lumières', page: 'page:mm-lumieres', actif: () => { const L = acc().lampes || {}; return (L.n_on || 0) > 0 || !!L.tv; },
     monter(c) {
       c.v = h('div', 'mx-agv'); c.q = h('div', 'mx-bq');
       if (c.taille === 'petit') c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-bq', icone('mn_lampe', 'mx-i18')), h('div', 'mx-bc', c.v)));
       else c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-blab', h('div', 'mx-bt', c.o.titre || 'Allumé'), c.q), h('div', 'mx-bc mx-agv', c.v)));
     },
     dessiner(c) {
-      const L = acc().lampes || {}, on = (L.tuiles || []).filter((x) => x.on && !x.hl).map((x) => x.nom);
+      // le compte vient des mêmes tuiles que les noms : « Couloir (2) » = groupe de 2 lampes allumées
+      const L = acc().lampes || {}, T = (L.tuiles || []).filter((x) => x.on && !x.hl);
+      const on = T.map((x) => x.nom + ((x.ids || []).length > 1 ? ' (' + x.ids.length + ')' : ''));
+      const n = T.reduce((s, x) => s + Math.max(1, (x.ids || []).length), 0);
       if (L.tv) on.push('TV');
       c.v.textContent = on.length ? on.join(' · ') : 'Tout est éteint';
-      c.q.textContent = L.texte || '';
+      c.q.textContent = n ? n + (n > 1 ? ' allumées' : ' allumée') + (L.tv ? ' + TV' : '') : (L.tv ? 'TV allumée' : '');
     },
   },
   enroute: {
-    titre: 'Colis en route', page: 'page:mm-colis', actif: () => enRoute().length > 0,
+    court: true, titre: 'Colis en route', page: 'page:mm-colis', actif: () => enRoute().length > 0,
     monter(c) {
       c.v = h('div', 'mx-agv'); c.q = h('div', 'mx-bq');
       if (c.taille === 'petit') c.el.append(h('div', 'mx-band mxw-ligne', h('div', 'mx-bq', icone('co_colis', 'mx-i18')), h('div', 'mx-bc', c.v)));
@@ -493,7 +539,7 @@ const SOURCES = {
     },
     dessiner(c) {
       const L = enRoute(), p = L[0] || {};
-      c.v.textContent = p.court ? p.court + (p.statut ? ' · ' + p.statut : '') : 'Aucun colis en route';
+      c.v.textContent = p.court ? p.court + (p.statut && !c.court ? ' · ' + p.statut : '') : 'Aucun colis en route';
       c.q.textContent = L.length > 1 ? L.length + ' colis' : (p.transporteur || '');
     },
   },
