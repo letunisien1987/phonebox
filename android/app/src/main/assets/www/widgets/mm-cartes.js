@@ -108,7 +108,7 @@ function widget(def) {
       const fin = abonner(dessiner);
       const horloge = def.horloge ? setInterval(dessiner, 15000) : null;
       mesurer();
-      return { update() {}, destroy() { ro.disconnect(); fin(); if (horloge) clearInterval(horloge); } };
+      return { update() {}, destroy() { ro.disconnect(); fin(); if (horloge) clearInterval(horloge); if (c.abonne) salutAbonnes.delete(c.abonne); } };
     },
   };
 }
@@ -145,10 +145,42 @@ W.mmheure = widget({
   dessiner(c) {
     const t = new Date();
     c.clock.textContent = p2(t.getHours()) + ':' + p2(t.getMinutes());
+    // v80 : case haute (écran de passage) = heure en très grand, proportionnelle à la place
+    if (c.taille === 'grand' && c.lh >= 190) { const fs = Math.round(Math.min(c.lh * 0.5, c.lw / 3.1)); Object.assign(c.clock.style, { fontSize: fs + 'px', lineHeight: fs + 'px', letterSpacing: -Math.round(fs / 22) + 'px' }); c.date.style.fontSize = Math.round(fs / 4.2) + 'px'; }
+    else { c.clock.style.cssText = ''; c.date.style.fontSize = ''; }
     c.date.textContent = (c.o.titre ? c.o.titre + ' · ' : '') + JOURS[t.getDay()] + ' ' + t.getDate() + ' ' + MOIS[t.getMonth()];
     if (c.taille === 'grand') dessinerMeteo(c);
   },
   actif: () => true,
+});
+
+// ================================================================ SALUT (v80) : « Bonjour / Bonsoir <prénoms> »
+// Les prénoms viennent de la brique caméra → serveur de l'appli (MainActivity → window.mmPrenoms([...])) ; la liste
+// s'efface quand l'écran s'éteint ([]). Personne de reconnu = rien. Bonsoir à partir de l'heure réglable (18 h).
+// petit = une ligne ; moyen = plus grand ; grand = très grand. Aucune image ne passe par la page : seulement des prénoms.
+let PRENOMS = [];
+const salutAbonnes = new Set();
+window.mmPrenoms = (l) => {
+  const n = Array.isArray(l) ? l.map((x) => String(typeof x === 'string' ? x : (x && x.prenom) || '').trim()).filter(Boolean) : [];
+  PRENOMS = n.length ? [...new Set([...PRENOMS, ...n])] : [];
+  for (const f of salutAbonnes) { try { f(); } catch (err) { console.error(err); } }
+};
+const listeFr = (a) => (a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]);
+W.mmsalut = widget({
+  classe: 'mxw-salut', horloge: true,
+  taille: (lw, lh) => (lh >= 90 ? 'grand' : lh >= 56 ? 'moyen' : 'petit'),
+  monter(c) {
+    c.t = h('div', 'mx-salut'); c.el.append(c.t);
+    if (!c.abonne) { c.abonne = () => c.redessiner(); salutAbonnes.add(c.abonne); }
+  },
+  dessiner(c) {
+    const noms = PRENOMS.length ? PRENOMS : PREVIEW && !MM_RENDU ? ['Ahmed'] : [];
+    const soir = +(String(c.o.soir || '18').split(/[:h]/)[0]) || 18, hr = new Date().getHours();
+    const mot = hr >= soir || hr < 4 ? (c.o.bonsoir || 'Bonsoir') : (c.o.bonjour || 'Bonjour');
+    c.t.textContent = noms.length ? mot + ' ' + listeFr(noms) : '';
+    c.t.classList.toggle('long', noms.length > 2);
+  },
+  actif: () => PRENOMS.length > 0,
 });
 
 // ================================================================ MÉTÉO (seule)

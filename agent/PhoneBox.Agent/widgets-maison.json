@@ -358,6 +358,115 @@
   ]
  },
  {
+  "type": "mmsalut",
+  "category": "Ma Maison",
+  "name": "Salut (prénoms)",
+  "icon": "👋",
+  "desc": "Ma Maison. « Bonjour / Bonsoir » + les prénoms reconnus par la caméra (réglage Écran › Caméra → serveur). Personne de reconnu = rien. Effacé quand l'écran s'éteint. Petit / moyen / grand = taille du texte.",
+  "w": 12,
+  "h": 1,
+  "minW": 2,
+  "minH": 1,
+  "options": [
+   {
+    "key": "bonjour",
+    "label": "Mot du jour",
+    "type": "text",
+    "default": "Bonjour",
+    "section": "Affichage"
+   },
+   {
+    "key": "bonsoir",
+    "label": "Mot du soir",
+    "type": "text",
+    "default": "Bonsoir"
+   },
+   {
+    "key": "soir",
+    "label": "Bonsoir à partir de (heure)",
+    "type": "text",
+    "default": "18"
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (toujours)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   }
+  ]
+ },
+ {
   "type": "mmmeteo",
   "category": "Ma Maison",
   "name": "Météo",

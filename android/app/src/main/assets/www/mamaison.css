@@ -665,6 +665,13 @@ body.mm-libre #dots { display: none !important; }
 /* heure + date + météo (blocs en flux, mêmes tailles de texte que v75) */
 .mxw-heure { padding: 6px 7px; } .mxw-heure .mx-date { margin: 0 0 6px 2px; } .mxw-heure .mx-hors { margin-top: 4px; }
 .mxw-heure[data-taille=petit] .mx-heure { font-size: 48px; line-height: 50px; }
+/* v80 : salut « Bonjour <prénoms> » (écran de passage) — une ligne, réduite si plus de 2 prénoms, jamais coupée */
+.mxw-salut { display: flex; align-items: center; padding: 0 8px; }
+.mxw-salut .mx-salut { font-weight: 600; color: #F5B544; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 22px; letter-spacing: -0.3px; }
+.mxw-salut[data-taille=moyen] .mx-salut { font-size: 30px; } .mxw-salut[data-taille=grand] .mx-salut { font-size: 40px; }
+.mxw-salut .mx-salut.long { white-space: normal; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mxw-salut[data-taille=grand] .mx-salut.long { font-size: 32px; } .mxw-salut[data-taille=moyen] .mx-salut.long { font-size: 24px; }
+.mxw-coul.mxw-salut .mx-salut { color: var(--mm-on); }
 .mxw-voyage { padding-top: 10px; }
 /* cartes : remplissent la case */
 .mxw-carte { position: absolute !important; inset: 0; }
