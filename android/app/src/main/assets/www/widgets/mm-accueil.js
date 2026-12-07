@@ -2,7 +2,12 @@
 // 1024×640, barre de gauche 96 comprise ; ici la barre est widgets/mm-nav.js), mise à l'échelle de l'écran.
 // Positions, tailles et polices reprises de Ma Maison (murale-spec/MESURES-ACCUEIL-NAV.md §3), plus la grille PhoneBox.
 // Données : /mm/etat du pont (pve). Commandes : les mêmes que l'appli (lumiere, scene, lecture|pause, volume).
-// Lampe : toucher le rond = allumer/éteindre ; toucher le reste ou appui long = fiche lampe (comme Ma Maison).
+// « Seulement l'important » (t_7b902f57, décisions d'Ahmed 07.12) : la tablette est SEULEMENT un écran. Quoi afficher,
+// quand, textes, minutes, comptages, conseils « à prendre » : tout vient du bloc etat.accueil calculé sur pve
+// (/opt/victoria/maison/accueil.py). Ici on affiche et on renvoie les touchers, rien d'autre.
+// Toujours : heure, météo, prière, scènes, 5 lampes, déchets, voyage. Selon le pont : enceintes, pastille colis,
+// carte Baylassan, agenda, départs. Le bas est une grille qui se recompose sans trou quand une carte disparaît.
+// Lampes : Couloir (plafonnier + LED) toucher = fiche ; les 4 autres toucher = allumer/éteindre, appui long = fiche.
 import { h, haptic } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
@@ -10,14 +15,13 @@ import { mmEtat, mmCmd, mmGet } from './mm-audio.js';
 import { mmMenu, mmVolet, appuiLong } from './mm-ui.js';
 import { icone, aIcone } from './mm-icones.js';
 
-const PIECES = [['salon', 'Salon'], ['sam', 'Salle à manger'], ['couloir', 'Couloir'], ['anneau', 'Anneau'], ['chambre', 'Chambre'], ['baylassan', 'Baylassan']];
+const PIECES = [['salon', 'Salon'], ['sam', 'Salle à manger'], ['couloir', 'Couloir'], ['chambre', 'Chambre'], ['baylassan', 'Baylassan']];
 const SCENES = [['soiree', 'Soirée', 'mn_sparkles'], ['nuit', 'Nuit', 'mn_moon'], ['sortir', 'Je sors', 'mn_power'], ['coran', 'Coran', 'livre']];
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const PRIERES = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const p2 = (n) => String(n).padStart(2, '0');
 const goto = (id) => window.dispatchEvent(new CustomEvent('mm-goto', { detail: id }));
-const duree = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + p2(m % 60); };
 const svg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = `<path d="${d}"/>`; return s; };
 const IC = { moins: 'M5 11h14v2H5z', plus: 'M5 11h6V5h2v6h6v2h-6v6h-2v-6H5z', play: 'M8 5v14l11-7z', pause: 'M6 5h4v14H6zm8 0h4v14h-4z' };
 const ICP = 'M12 5v14M5 12h14'; // « + » au trait
@@ -44,6 +48,10 @@ W.mmhome = {
     // voyage (etat.voyage, calculé sur pve)
     const vNom = h('div', 'mx-vn'), vJ = h('div', 'mx-vj');
     const voyage = pos(h('div', 'mx-voyage', icone('pl_voyage', 'mx-vic'), h('div', null, vNom, vJ)), 196, 38);
+    // pastille « colis livré » (seulement si le pont la rend visible) -> page Colis
+    const coT = h('span', null);
+    const colis = pos(h('button', 'mx-colis', icone('co_livre', 'mx-i18'), coT), 196, 44);
+    colis.onclick = () => { haptic(); goto('mm-colis'); };
 
     // prochaine prière (carte)
     const prMos = h('div', 'mx-prmos'), prNom = h('span', 'mx-prnom'), prHeure = h('span', 'mx-prheure'), prInfo = h('div', 'mx-prinfo'), prRang = h('div', 'mx-prrang');
@@ -63,23 +71,23 @@ W.mmhome = {
     scPlus.onclick = () => { haptic(); goto('mm-lumieres'); };
     const scenes = pos(h('div', 'mx-scenes', ...scBtn.map((x) => x.b), scPlus), 0, 174, 911);
     const fiche = (id) => { haptic(); goto('mm-lumieres'); setTimeout(() => window.dispatchEvent(new CustomEvent('mm-lampe', { detail: id })), 0); };
+    const tuileA = (id) => (((acc().lampes || {}).tuiles) || []).find((x) => x.id === id) || {};
     const tuiles = PIECES.map(([id, nom]) => {
       const rond = h('span', 'mx-trond', icone('mn_lampe', 'mx-tic')), n = h('div', 'mx-tn', nom), s = h('div', 'mx-ts');
       const t = h('button', 'mx-tuile', rond, n, s);
-      appuiLong(t, () => fiche(id), (ev) => {
-        if (!ev.target.closest('.mx-trond')) return fiche(id);
-        const l = ((e || {}).lumieres || {})[id] || {};
-        if (l.dispo === false) { t.classList.add('mx-sec'); setTimeout(() => t.classList.remove('mx-sec'), 300); return; }
+      // Couloir (2 lampes) : toucher = fiche ; autres : toucher = allumer/éteindre, appui long = fiche (fenêtre provisoire)
+      if (id === 'couloir') t.onclick = () => fiche(id);
+      else appuiLong(t, () => fiche(id), () => {
+        const a = tuileA(id);
+        if (a.hl) { t.classList.add('mx-sec'); setTimeout(() => t.classList.remove('mx-sec'), 300); return; }
         haptic();
-        const on = !(id in optim ? optim[id].v : l.on);
+        const on = !(id in optim && now() - optim[id].t < 4000 ? optim[id].v : a.on);
         optim[id] = { v: on, t: Date.now() };
         mmCmd({ action: 'lumiere', id, on }); draw();
       });
       return { id, t, n, s };
     });
-    const ajouter = h('button', 'mx-tuile mx-ajout', h('span', 'mx-trond', plus('mx-tic')), h('div', 'mx-tn', 'Ajouter'));
-    ajouter.onclick = () => { haptic(); goto('mm-lumieres'); };
-    const rang = pos(h('div', 'mx-tuiles'), 18, 214, 893, 98);
+    const rang = pos(h('div', 'mx-tuiles', ...tuiles.map((x) => x.t)), 18, 214, 893, 98);
 
     // enceintes (lecteur)
     const station = h('div', 'mx-st'), pstate = h('div', 'mx-sub'), spk = h('div', 'mx-sub'), vol = h('div', 'mx-vol');
@@ -90,35 +98,39 @@ W.mmhome = {
     bVm.onclick = () => volume(-3); bVp.onclick = () => volume(3);
     appuiLong(bPlay, () => menuMusique(bPlay), () => { haptic(); const j = !joue(); optim.joue = { v: j, t: Date.now() }; mmCmd({ action: j ? 'lecture' : 'pause' }); draw(); });
     const ctl = h('div', 'mx-ctl', bVm, bPlay, bVp, vol);
-    const rien = h('div', 'mx-rien', h('div', 'mx-rt', 'Rien ne joue'), h('div', 'mx-rs', 'Toucher pour choisir une radio ou le Coran'));
     const joueBloc = h('div', 'mx-joue', station, pstate, spk);
-    const lect = pos(h('div', 'mx-carte mx-lect', h('div', 'mx-titre', 'Enceintes'), rien, joueBloc, ctl), 18, 326, 442, 296);
+    const lect = h('div', 'mx-carte mx-lect', h('div', 'mx-titre', 'Enceintes'), joueBloc, ctl);
     lect.addEventListener('click', (ev) => { if (!ev.target.closest('button')) { haptic(); goto('mm-media'); } });
 
-    // agenda, planning, départs, déchets
+    // agenda, carte Baylassan, départs, déchets
     const agV = h('div', 'mx-agv'), agS = h('div', 'mx-ags');
-    const ag = pos(h('button', 'mx-carte mx-ag', h('div', 'mx-titre', 'Agenda'), agV, agS), 470, 326, 216, 144);
+    const ag = h('button', 'mx-carte mx-ag', h('div', 'mx-titre', 'Agenda'), agV, agS);
     ag.onclick = () => { haptic(); goto('mm-maison'); };
-    const plT = h('div', 'mx-titre'), plQ = h('div', 'mx-plq'), plV = h('div', 'mx-plv'), plS = h('div', 'mx-pls');
-    const pl = pos(h('button', 'mx-carte mx-pl', plT, plQ, plV, plS), 696, 326, 216, 144);
-    pl.onclick = () => { haptic(); voletPlanning(); };
+    const byT = h('div', 'mx-titre'), byQ = h('div', 'mx-byq'), byP = h('div', 'mx-byp'), byL = h('div', 'mx-byl');
+    const by = h('button', 'mx-carte mx-by', byT, h('div', 'mx-byc', byP, byQ, byL));
+    by.onclick = () => { haptic(); voletPlanning(); };
     const dep = (ic, coul) => { const l = h('div', 'mx-dl'), n = h('div', 'mx-dn'); const i = icone(ic, 'mx-di'); i.style.color = coul; const row = h('div', 'mx-dep', i, l, n); return { row, l, n }; };
     const dBus = dep('bus', '#4FA3FF'), dTrain = dep('train', '#9AD07B');
-    const tr = pos(h('button', 'mx-carte mx-tr', h('div', 'mx-titre', 'Départs → Bienne'), dBus.row, dTrain.row), 470, 480, 216, 142);
+    const tr = h('button', 'mx-carte mx-tr', h('div', 'mx-titre', 'Départs → Bienne'), dBus.row, dTrain.row);
     tr.onclick = () => { haptic(); voletTransports(); };
     const deQ = h('div', 'mx-deq'), deN = h('div', 'mx-den'), deIc = h('span', 'mx-deic');
-    const de = pos(h('button', 'mx-carte mx-de', deQ, deIc, deN), 696, 480, 216, 142);
+    const de = h('button', 'mx-carte mx-de', deQ, deIc, deN);
+    // bas de l'écran : grille 2 rangées qui se recompose (cartes absentes = pas de trou)
+    const bas = pos(h('div', 'mx-bas'), 18, 326, 893, 296);
+    const pose = (el, on, lignes, cols) => { el.style.display = on ? '' : 'none'; el.style.gridRow = 'span ' + lignes; el.style.gridColumn = 'span ' + cols; };
     de.onclick = () => { haptic(); goto('mm-dechets'); };
 
     const hors = pos(h('div', 'mx-hors', h('span', 'mx-pt'), 'Pont injoignable'), 27, 150);
     hors.style.display = 'none';
-    toile.append(clock, date, meteo, voyage, pr, lumT, scenes, rang, lect, ag, pl, tr, de, hors);
+    bas.append(lect, by, ag, tr, de);
+    toile.append(clock, date, meteo, voyage, colis, pr, lumT, scenes, rang, bas, hors);
 
     const now = () => Date.now();
+    const acc = () => (e || {}).accueil || {};   // tout ce que l'Accueil affiche, décidé par le pont
     const optV = (k, v) => (optim[k] && now() - optim[k].t < 4000 ? optim[k].v : v);
     const spkIds = () => { const s = (e || {}).sonos || {}, g = (e || {}).google || {}; return { a: s.ahmed || {}, p: s.papa || {}, par: g.parentale || {}, bay: g.baylassan || {} }; };
-    function joue() { const { a, p, par, bay } = spkIds(); return optV('joue', [a, p, par, bay].some((x) => x.dispo !== false && x.etat === 'playing')); }
-    function volCourant() { const { a, p } = spkIds(); const v = a.vol ?? p.vol; return optim.vol && now() - optim.vol.t < 4000 ? optim.vol.v : v; }
+    function joue() { return optV('joue', !!(acc().enceintes || {}).joue); }
+    function volCourant() { return optV('vol', (acc().enceintes || {}).vol); }
 
     // ---------- menus rapides (appui long), mêmes commandes que Menu.java ----------
     const L0 = (id) => ((e || {}).lumieres || {})[id] || {};
@@ -216,79 +228,68 @@ W.mmhome = {
       mEx.textContent = ext.t != null ? f1(ext.t) + '° ' + (ext.lieu || 'Brügg') : '— Brügg';
       mIn.textContent = it.t != null ? f1(it.t) + '° int.' : '— int.';
       mCo.textContent = it.co2 != null ? 'CO₂ ' + Math.round(it.co2) : 'CO₂ —';
+      const A = acc();
       // voyage
-      const vy = e.voyage || {};
-      voyage.style.display = vy.nom && vy.jours >= 0 ? '' : 'none';
-      vNom.textContent = vy.nom || '';
-      vJ.textContent = vy.jours === 0 ? 'aujourd’hui' : vy.jours === 1 ? 'demain' : 'dans ' + vy.jours + ' jours';
-      // prière
+      const vy = A.voyage || {};
+      voyage.style.display = vy.visible ? '' : 'none';
+      vNom.textContent = vy.nom || ''; vJ.textContent = vy.quand || '';
+      // pastille colis livré
+      const co = A.colis || {};
+      colis.style.display = co.visible ? '' : 'none'; coT.textContent = co.texte || '';
+      colis.style.left = (vy.visible ? voyage.offsetLeft + voyage.offsetWidth + 16 : Math.max(196, clock.offsetLeft + clock.offsetWidth + 18)) + 'px';
+      // prière (« Dans … » calculé par le pont)
       const P = e.prieres || {}, pn = P.prochaine || {};
       prMos.textContent = P.mosquee || 'Mosquée Madretsch';
       prNom.textContent = pn.nom || '—'; prHeure.textContent = pn.heure || '';
-      prInfo.textContent = pn.ts ? (pn.demain ? 'Demain, dans ' : 'Dans ') + duree(pn.ts - now()) + (pn.iqama ? ' · iqama ' + pn.iqama : '') : '';
+      prInfo.textContent = (A.priere || {}).dans || '';
       const jour = ((P.semaine || [])[0] || {}).t || P.jour || {};
       prRang.replaceChildren(...PRIERES.map(([k, n]) => h('div', 'mx-pr' + (pn.nom && pn.nom.toLowerCase() === k ? ' on' : ''), h('span', null, n), h('b', null, jour[k] || '—'))));
-      // lumières (lampes cachées de l'accueil : réglage du pont, v2.lampes_cachees)
-      const L = e.lumieres || {}; let nOn = 0;
-      const cach = ((e.v2 || {}).lampes_cachees) || [];
-      const tele = ((e.tv || {}).tele || {}).on || ((e.tv || {}).lg || {}).alim === 'Active';
-      const min = e.minuteries || {};
-      const vis = [];
+      // lumières : 5 tuiles, états + textes + minuteries + comptage venus du pont
       for (const x of tuiles) {
-        if (cach.includes(x.id) || !(x.id in L)) continue;
-        vis.push(x.t);
-        const l = L[x.id] || {}; const hl = l.dispo === false;
-        const eff = x.id in optim && now() - optim[x.id].t < 4000 ? optim[x.id].v : l.on;
-        x.t.classList.toggle('on', !hl && !!eff); x.t.classList.toggle('hl', hl);
-        let s = hl ? 'Hors ligne' : !eff ? 'Éteint' : l.bri != null && (x.id === 'couloir' || x.id === 'anneau' || x.id === 'baylassan') ? l.bri + ' %' : 'Allumé';
-        const m = min[x.id]; if (!hl && eff && m && m.fin) { const r = Math.ceil((new Date(m.fin).getTime() - now()) / 60000); if (r > 0) s += ' · ' + r + ' min'; }
-        x.s.textContent = s; if (!hl && eff) nOn++;
+        const a = tuileA(x.id), opt = x.id in optim && now() - optim[x.id].t < 4000;
+        const eff = opt ? optim[x.id].v : !!a.on;
+        x.t.classList.toggle('on', !a.hl && eff); x.t.classList.toggle('hl', !!a.hl);
+        x.s.textContent = opt && eff !== !!a.on ? (eff ? 'Allumé' : 'Éteint') : (a.sous || '—');
       }
-      if (rang.children.length !== vis.length + 1 || vis.some((v, i) => rang.children[i] !== v)) { rang.replaceChildren(...vis, ajouter); for (const x of tuiles) if (x.t.isConnected) tenir(x.n, 16, 11); }
-      nlum.textContent = ' · ' + (nOn === 0 ? (tele ? 'TV allumée' : 'tout est éteint') : nOn + (nOn > 1 ? ' allumées' : ' allumée') + (tele ? ' + TV' : ''));
+      if (!rang.dataset.tenu) { rang.dataset.tenu = 1; for (const x of tuiles) tenir(x.n, 16, 11); }
+      nlum.textContent = ' · ' + ((A.lampes || {}).texte || '');
       // scènes
       const act = scOpt && now() - scOpt.t < 4000 ? scOpt.id : e.scene_active;
       for (const x of scBtn) x.b.classList.toggle('on', x.id === act);
-      // enceintes
-      const j = joue(), co2 = e.coran || {};
-      rien.style.display = j ? 'none' : ''; joueBloc.style.display = j ? '' : 'none'; ctl.style.display = j ? '' : 'none';
-      station.textContent = e.station || 'Média'; pstate.textContent = 'En direct';
-      const ENC = { ahmed: 'Ahmed', parentale: 'Chambre parentale', baylassan: 'Baylassan', papa: 'Abderrazak' };
-      const sel = e.selection || [];
-      spk.textContent = sel.length ? sel.map((x) => ENC[x] || x).join(' + ') : 'Aucune enceinte';
-      if (co2.actif) { const en = co2.en_cours || {}; station.textContent = (en.nom_ar || en.nom || '') + ' · ' + (co2.recitateur_ar || co2.recitateur || ''); pstate.textContent = en.n ? en.n + '/114' : ''; }
-      const v = volCourant(); vol.textContent = v != null ? v + ' %' : '— %';
+      // enceintes : seulement si quelque chose joue ou est en pause (décision du pont)
+      const EN = A.enceintes || {}, j = joue();
+      station.textContent = EN.titre || 'Média';
+      pstate.textContent = j ? (EN.etat_txt === 'En pause' ? 'En direct' : EN.etat_txt || 'En direct') : 'En pause';
+      spk.textContent = EN.noms || '';
+      vol.textContent = volCourant() != null ? volCourant() + ' %' : '— %';
       bPlay.replaceChildren(svg(j ? IC.pause : IC.play)); bPlay.setAttribute('aria-label', j ? 'Mettre en pause' : 'Lecture');
-      // déchets : carte seulement la veille du ramassage (choix du jour = pont : dechets.prochains[0].jours)
-      const dp = ((e.dechets || {}).prochains || [])[0];
-      const veille = !!dp && dp.jours <= 1;
-      de.style.display = veille ? '' : 'none';
-      pl.style.height = (veille ? 144 : 296) + 'px'; // sans carte déchets, le planning prend toute la colonne
-      if (veille) {
-        deQ.textContent = (dp.rel || '').toUpperCase() + (dp.matin ? ' · LE MATIN' : '');
-        deIc.replaceChildren(icone(aIcone(dp.icone) ? dp.icone : 'dech_ordures', 'mx-i40'));
-        deN.textContent = dp.nom_court || dp.nom || ''; tenir(deN, 30, 14);
-      }
-      // agenda
-      const ev = (((e.agenda || {}).evenements) || [])[0];
-      if (ev) {
-        const d = new Date(ev.debut);
-        agV.textContent = String(ev.titre || '');
-        agS.textContent = p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + (ev.journee ? ' · Toute la journée' : ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()));
-      } else { agV.textContent = e.agenda ? 'Aucun rendez-vous' : 'Agenda'; agS.textContent = ''; }
-      // planning (vue aujourd'hui / demain choisie par le pont)
-      const PL = e.planning || {}, pj = PL[PL.vue === 'demain' ? 'demain' : 'aujourdhui'] || null;
-      plT.textContent = PL.prenom || 'Baylassan';
-      plQ.textContent = PL.vue === 'demain' ? 'Demain' : 'Aujourd’hui';
-      if (pj) {
-        plV.textContent = pj.ferie ? 'Férié' : pj.vacances ? 'Vacances' : [pj.matin, pj.apresmidi].filter(Boolean).map((x) => x.mot).join(' · ') || '—';
-        plS.textContent = pj.sac_sport ? 'Sac de sport' : '';
+      // agenda (rendez-vous aujourd'hui ou demain)
+      const AG = A.agenda || {};
+      if (AG.visible) { agV.textContent = AG.premier.titre; agS.textContent = AG.premier.quand + (AG.autres ? ' · +' + AG.autres : ''); }
+      // carte Baylassan (journée / cet après-midi / demain matin)
+      const B = A.baylassan || {};
+      if (B.visible) {
+        byT.textContent = B.titre || '';
+        byQ.textContent = (B.prendre || []).length ? 'À prendre' + (B.meteo ? ' · ' + B.meteo : '') : (B.meteo || '');
+        byP.textContent = B.programme || '';
+        byL.replaceChildren(...(B.prendre || []).map((x) => h('span', 'mx-byi', x)));
       }
       // départs (minutes calculées par le pont)
-      const T = e.transports || {};
-      const dTxt = (b) => { const d = ((T[b] || {}).departs || [])[0]; if (!d) return '—'; const m = d.min != null ? d.min : Math.round(((d.reel_ts || 0) - now()) / 60000); return m <= 0 ? 'maint.' : m < 60 ? m + ' min' : (d.reel || d.prevu); };
-      dBus.l.textContent = (T.bus || {}).ligne || ''; dBus.n.textContent = dTxt('bus');
-      dTrain.l.textContent = (T.train || {}).ligne || ''; dTrain.n.textContent = dTxt('train');
+      const D = A.departs || {};
+      dBus.l.textContent = (D.bus || {}).ligne || ''; dBus.n.textContent = (D.bus || {}).txt || '—';
+      dTrain.l.textContent = (D.train || {}).ligne || ''; dTrain.n.textContent = (D.train || {}).txt || '—';
+      // déchets (toujours ; accent la veille et le jour même)
+      const DE = A.dechets || {};
+      de.classList.toggle('loin', !DE.proche);
+      deQ.textContent = (DE.quand || '').toUpperCase();
+      deIc.replaceChildren(icone(aIcone(DE.icone) ? DE.icone : 'dech_ordures', 'mx-i40'));
+      deN.textContent = DE.nom || '';
+      // grille du bas : enceintes 2×2, Baylassan 1×2, petites cartes 1×1 (la dernière d'une colonne seule prend 1×2)
+      const petites = [[ag, !!AG.visible], [tr, !!D.visible], [de, true]].filter((x) => x[1]).map((x) => x[0]);
+      pose(lect, !!EN.visible, 2, 2); pose(by, !!B.visible, 2, 1);
+      for (const [el] of [[ag], [tr], [de]]) { const i = petites.indexOf(el); pose(el, i >= 0, i === petites.length - 1 && petites.length % 2 ? 2 : 1, 1); }
+      de.classList.toggle('haut', de.style.gridRow === 'span 2');
+      if (!de.classList.contains('haut')) tenir(deN, 30, 14); else deN.style.fontSize = '';
     }
 
     const tick = every(5000, async () => {

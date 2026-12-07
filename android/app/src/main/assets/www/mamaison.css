@@ -542,3 +542,15 @@ body.mm-libre #dots { display: none !important; }
 .mx-deic { left: 22px; top: 56px; color: #F5B544; }
 .mx-den { left: 84px; right: 14px; top: 62px; height: 40px; line-height: 40px; font-size: 30px; font-weight: 700; white-space: nowrap; overflow: hidden; }
 .mx-hors { display: flex; align-items: center; gap: 6px; color: #E5484D; font-size: 12px; } .mx-pt { width: 8px; height: 8px; border-radius: 50%; background: #E5484D; }
+/* Accueil « seulement l'important » (t_7b902f57) : bas en grille qui se recompose, pastille colis, carte Baylassan */
+.mx-bas { display: grid; grid-template-rows: 143px 143px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column dense; gap: 10px; }
+.mx-bas > .mx-carte { position: relative; min-width: 0; height: auto; }
+.mx-de.haut .mx-deq { top: 20px; } .mx-de.haut .mx-deic { left: 20px; top: 62px; }
+.mx-de.haut .mx-den { left: 20px; right: 16px; top: 120px; height: auto; font-size: 26px; line-height: 32px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.mx-colis { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 10px; border-radius: 15px; background: #2A2212; color: #F5B544; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mx-de.loin { background: #1A1A1C; } .mx-de.loin .mx-deq { color: #A1A1AA; } .mx-de.loin .mx-deic { color: #A1A1AA; }
+.mx-byc { left: 18px; right: 16px; top: 40px; bottom: 14px; overflow: hidden; }
+.mx-byp { font-size: 15px; font-weight: 600; line-height: 20px; color: #F4F4F5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mx-byq { margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: #F5B544; line-height: 16px; }
+.mx-byl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mx-byi { display: inline-block; padding: 5px 10px; border-radius: 12px; background: #25252A; font-size: 13.5px; font-weight: 600; line-height: 16px; white-space: nowrap; }
