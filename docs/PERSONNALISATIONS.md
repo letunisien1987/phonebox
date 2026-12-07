@@ -35,6 +35,9 @@ git diff --name-status officiel-0.10.13 ma-maison
 | `android/app/src/main/assets/www/mm-recit/*.jpg` | photos des récitateurs (page Coran) |
 | `android/app/src/main/assets/www/widgets/mm-*.js` | widgets et composants Ma Maison (cartes v76, accueil, barre, fenêtre lampe, ui, icônes, audio, lumières, prières, TV, enceintes) |
 | `android/app/src/main/assets/www/widgets/appel.js`, `coran.js`, `media.js` | pages Appeler, Coran, Médias. Appeler (v77) : type de widget `mmappel`, contacts réglables dans l'éditeur (option `contacts`, une ligne « Nom \| sip:compte@serveur \| photo »), valeurs par défaut Papa/Maman sur sip.linphone.org |
+| `android/app/src/main/java/net/oxog/phonebox/deskpanel/Kiosque.kt` | **kiosque complet (propriétaire de l'appareil)**, brique générique : récepteur `KiosqueAdmin` (device admin, `support-transfer-ownership`), liste d'applis autorisées, HOME persistant, `startLockTask` |
+| `android/app/src/main/java/net/oxog/phonebox/deskpanel/KiosqueAppels.kt` | kiosque complet : l'écran d'appel entrant d'une appli autorisée (notification « call » avec écran plein) passe devant le panneau |
+| `android/app/src/main/res/xml/mm_kiosque_admin.xml` | règles du device admin (force-lock, transfert de propriétaire accepté) |
 | `docs/PERSONNALISATIONS.md` | ce fichier |
 
 ## Retouches de fichiers officiels (14 fichiers)
@@ -62,6 +65,38 @@ git diff --name-status officiel-0.10.13 ma-maison
 | `android/app/src/main/assets/www/widgets/basic.js` | anciennes pages « mm:… » (Titre détourné) ; lien `goto` | widget texte : `needs: ['tick']`, `create(box, ctx)` ; si `o.text` = `mm:coran`, `mm:media`, `mm:accueil`, `mm:lumieres`, `mm:prieres`, `mm:tv`, `mm:appel` → widget Ma Maison correspondant ; option `goto` → événement `mm-goto` |
 | `android/app/src/main/assets/www/widgets/pc.js` | états HA en français ; ancienne fiche lampe (appui long) | table `FR` dans la mise en forme d'état ; bloc `MM_LAMPE` / `mmFiche` |
 | `android/app/src/main/assets/www/widgets/prayer-times.js` | horaires Mawaqit d'un an (adhan + iqama) venus du pont, gardés hors ligne | import `PANEL_HEADERS` ; bloc `MM_AN`, `mmCharger`, `mmCle`, `mmIqama`, `mmJour` (localStorage `mm-annee2`, `/mm/annee` après 3 h) |
+
+### Kiosque complet (v78-v79, carte t_b6c98b17)
+
+| Fichier officiel | Raison | Comment la refaire |
+|---|---|---|
+| `android/app/src/main/AndroidManifest.xml` | déclarer la brique | récepteur `.KiosqueAdmin` (`BIND_DEVICE_ADMIN`, meta `mm_kiosque_admin`, actions `DEVICE_ADMIN_ENABLED` + `TRANSFER_OWNERSHIP_COMPLETE`) ; service `.KiosqueAppels` (`BIND_NOTIFICATION_LISTENER_SERVICE`, `enabled=false`) |
+| `android/app/src/main/java/.../MainActivity.kt` | brancher l'option d'affichage existante | dans `setPinned` : `if (Kiosque.applique(this, on)) return` ; dans `setHomeScreen` : ne rien lever si le kiosque tient l'accueil ; au démarrage : `if (Kiosque.voulu && proprietaire) applique(true)` ; `@JavascriptInterface mmKiosqueApps(key, apps)` (liste reçue avant `setPinned`, `main.js`). Non propriétaire → épinglage officiel inchangé |
+| `agent/PhoneBox.Agent/Config.cs` | liste réglable | `DisplayConfig.KioskApps` (défaut `org.linphone, com.android.settings`), normalisée à l'enregistrement (noms de paquet valides, 20 max) |
+| `agent/PhoneBox.Agent/settings.html` | réglage dans l'éditeur | champ « Kiosque complet : applis autorisées (Ma Maison) » (`display.kioskApps`) à côté de « Pin the panel » |
+| `android/app/src/main/assets/www/main.js` | transmettre la liste | `'mmKiosqueApps'` dans la liste du pont Android ; appel avant `setPinned` |
+
+**Comportement** : réglage d'affichage **Pin the panel** (`display.pin`).
+- PhoneBox **pas** propriétaire : épinglage officiel (rien ne change).
+- PhoneBox **propriétaire** (`dpm list-owners` → `net.oxog.phonebox.deskpanel/.KiosqueAdmin`) : pin = on →
+  `setLockTaskPackages(PhoneBox + display.kioskApps)`, `setLockTaskFeatures(HOME | NOTIFICATIONS | GLOBAL_ACTIONS)` (Accueil ramène au panneau ; pas de Récents), barre d'état et écran de verrouillage désactivés,
+  `addPersistentPreferredActivity(HOME → PhoneBox)`, `startLockTask`, écoute des appels (`KiosqueAppels`) ;
+  pin = off → `clearPackagePersistentPreferredActivities`, `stopLockTask`, liste vidée. Rien d'autre à coder par tablette.
+- Une appli autorisée (Linphone) peut s'ouvrir depuis le panneau ; Accueil ramène au panneau.
+- Appel entrant : Android 10+ bloque l'écran d'appel lancé en arrière-plan (`Abort background activity starts`)
+  et l'appli décroche alors sans caméra. `KiosqueAppels` relance l'écran plein de la notification depuis PhoneBox.
+  Une fois par tablette : `cmd notification allow_listener net.oxog.phonebox.deskpanel/net.oxog.phonebox.deskpanel.KiosqueAppels`.
+
+**Devenir propriétaire sans remise à zéro** : seul le propriétaire actuel peut appeler
+`DevicePolicyManager.transferOwnership(son admin, ComponentName(PhoneBox, KiosqueAdmin), null)`.
+Sur la murale : petite Ma Maison jetable 5.18.4-transfert (versionCode 116, même signature, sources
+`pve:/opt/victoria/maison/sources-appli/v5.18.4-transfert`), lancée par
+`am start -n ch.elghoudi.mamaison/.MainActivity --es transfert phonebox` ; elle efface aussi ses préférences HOME.
+Sur une tablette neuve (sans comptes) : `dpm set-device-owner net.oxog.phonebox.deskpanel/.KiosqueAdmin`.
+
+**Retour arrière** : régler `display.pin = false` (kiosque levé, HOME libre) ; `pm enable ch.elghoudi.mamaison`.
+Rendre la propriété à Ma Maison est **impossible sans remise à zéro** (Ma Maison n'accepte pas de transfert ;
+`dpm set-device-owner` refuse une tablette avec comptes). PhoneBox reste donc propriétaire.
 
 ## Banc de test
 

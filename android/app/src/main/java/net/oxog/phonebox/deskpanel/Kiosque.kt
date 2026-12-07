@@ -14,7 +14,7 @@ import android.os.PersistableBundle
 import android.util.Log
 
 /**
- * Ma Maison — brique générique « kiosque complet (propriétaire de l'appareil) ».
+ * PhoneBox (fork Ma Maison) — brique générique « kiosque complet (propriétaire de l'appareil) ».
  *
  * Sans propriétaire : l'option « Épingler le panneau » (display.pin) garde l'épinglage d'écran officiel.
  * Quand PhoneBox est propriétaire de l'appareil (device owner, posé par `dpm set-device-owner` sur une tablette
