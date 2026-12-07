@@ -22,6 +22,7 @@ import android.util.Log
  *  - liste des applis autorisées = PhoneBox + display.kioskApps (réglable dans l'éditeur, une par ligne/virgule) ;
  *  - Accueil → PhoneBox (préférence persistante, survit au redémarrage) ;
  *  - lock task démarré sans demande de confirmation ; barre d'état et écran de verrouillage désactivés ;
+ *  - appel entrant d'une appli autorisée : son écran passe devant (KiosqueAppels, accès aux notifications requis) ;
  *  - fonctions gardées pendant le kiosque : Accueil (revient au panneau depuis une appli autorisée),
  *    notifications (écran d'appel entrant), menu marche/arrêt.
  * Option désactivée : tout est rendu (préférence d'accueil effacée, lock task arrêté), PhoneBox reste propriétaire.
@@ -61,7 +62,8 @@ object Kiosque {
      */
     fun applique(a: Activity, on: Boolean): Boolean {
         prefs(a).edit().putBoolean("on", on).apply()
-        if (!proprietaire(a)) return false
+        if (!proprietaire(a)) { KiosqueAppels.active(a, false); return false }
+        KiosqueAppels.active(a, on)
         val dpm = a.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val adm = admin(a)
         val am = a.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
