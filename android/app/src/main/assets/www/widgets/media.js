@@ -5,18 +5,23 @@ import { h } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 import { mmEtat, mmGet, mmCmd, ico, hautParleurs, ENC_NOM, pochette, recitPhoto, choisirHp } from './mm-audio.js';
+import { panneauEnceintes, minuteurChips, volGroupe, surQui } from './mm-enceintes.js';
 
 const yti = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 W.mmmedia = {
   bare: true, needs: ['tick'],
   create(box) {
-    let e = null, stations = [], src = sessionStorage.getItem('mm-src') || 'radio', ytListe = null, ytTitre = 'Récents', sig = '';
+    let e = null, stations = [], src = localStorage.getItem('mm-src') || sessionStorage.getItem('mm-src') || 'radio', ytListe = null, ytTitre = 'Récents', sig = '', ytRecherche = '', ytErr = false;
     const art = h('div', 'md-art'), fond = h('div', 'md-fond'), titre = h('div', 'md-titre'), sous = h('div', 'md-sous'), cmds = h('div', 'md-cmds');
-    const gauche = h('div', 'md-now', fond, art, h('div', 'md-txt', titre, sous), cmds);
+    const getE = () => e;
+    const minu = minuteurChips(getE, () => tick()), vg = volGroupe(getE, () => tick());
+    const gauche = h('div', 'md-now', fond, art, h('div', 'md-txt', titre, sous), cmds, vg.el, minu.el);
+    const sur = h('div', 'md-sur');
     const onglets = h('div', 'md-tabs'), liste = h('div', 'md-liste');
-    const droite = h('div', 'md-src', onglets, liste);
-    const hp = h('div', 'qr-hp md-hp');
+    const droite = h('div', 'md-src', sur, onglets, liste);
+    const hp = h('div', 'qr-hp md-hp'), encBox = h('div', 'md-enc');
+    const enc = panneauEnceintes(encBox, getE, () => tick());
     box.classList.add('md'); box.append(gauche, droite, hp);
     const hpa = hautParleurs(hp, () => e, (coches) => {
       const n = maintenant(); if (!n || n.pause) return;
@@ -82,13 +87,15 @@ W.mmmedia = {
       b.onclick = f; return b;
     };
     const dessineListe = () => {
-      onglets.replaceChildren(...[['radio', 'Radio', 'radio'], ['coran', 'Coran', 'livre'], ['yt', 'YouTube', 'yt']].map(([k, nom, ic]) => {
+      onglets.replaceChildren(...[['radio', 'Radio', 'radio'], ['coran', 'Coran', 'livre'], ['yt', 'YouTube', 'yt'], ['enc', 'Enceintes', 'note']].map(([k, nom, ic]) => {
         const b = h('button', 'md-tab' + (src === k ? ' on' : ''), ico(ic), nom);
-        b.onclick = () => { src = k; sessionStorage.setItem('mm-src', k); dessineListe(); if (k === 'yt' && !ytListe) chargeYt(); };
+        b.onclick = () => { src = k; sessionStorage.setItem('mm-src', k); localStorage.setItem('mm-src', k); dessineListe(); if (k === 'yt' && !ytListe) chargeYt(); };
         return b;
       }));
       const n = maintenant();
       liste.className = 'md-liste md-l-' + src;
+      sur.textContent = surQui(e);
+      if (src === 'enc') { liste.replaceChildren(encBox); enc.dessine(); return; }
       if (src === 'radio') {
         liste.replaceChildren(...stations.map((s) => tuile('/mm' + s.logo, s.nom, s.nom_ar, n?.type === 'radio' && n.station.nom === s.nom,
           async () => { const ch = await choisirHp(e, s.nom, coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'station', nom: s.nom, enceintes: ch }); setTimeout(tick, 1500); })));
@@ -103,16 +110,24 @@ W.mmmedia = {
         const chips = h('div', 'md-chips', ...['Récents', ...((e?.youtube || {}).raccourcis || [])].map((q) => {
           const b = h('button', 'md-chip' + (ytTitre === q ? ' on' : ''), q); b.onclick = () => chargeYt(q); return b;
         }));
+        const champ = h('input', 'md-search'); champ.type = 'search'; champ.placeholder = 'Rechercher sur YouTube'; champ.value = ytRecherche;
+        champ.onkeydown = (ev) => { if (ev.key === 'Enter' && champ.value.trim()) { ytRecherche = champ.value.trim(); chargeYt(ytRecherche); } };
+        const go = h('button', 'md-chip on', 'Chercher'); go.onclick = () => { if (champ.value.trim()) { ytRecherche = champ.value.trim(); chargeYt(ytRecherche); } };
+        const tout = h('button', 'md-chip on', 'Tout lire');
+        tout.onclick = async () => { if (!ytListe?.length) return; const ch = await choisirHp(e, ytTitre, coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'youtube', cmd: 'jouer', file: ytListe, index: 0, enceintes: ch, source: { type: ytTitre === 'Récents' ? 'historique' : 'resultats', nom: ytTitre } }); setTimeout(tick, 2500); };
+        chips.append(tout);
+        const rech = h('div', 'md-rech', champ, go);
         const enCours = (e?.youtube || {}).en_cours?.id;
-        liste.replaceChildren(chips, ...(ytListe || []).map((v, i) => tuile(yti(v.id), v.titre, v.chaine, enCours === v.id,
+        liste.replaceChildren(rech, chips, h('div', 'md-note', 'Son seulement (enceintes Sonos / Google)'), ...(ytListe || []).map((v, i) => tuile(yti(v.id), v.titre, v.chaine, enCours === v.id,
           async () => { const ch = await choisirHp(e, v.titre, coches()); if (!ch) return; hpa.prend(ch); mmCmd({ action: 'youtube', cmd: 'jouer', file: ytListe, index: i, enceintes: ch, source: { type: ytTitre === 'Récents' ? 'historique' : 'resultats', nom: ytTitre } }); setTimeout(tick, 2500); }, 'yt')));
         if (!ytListe) liste.append(h('div', 'md-vide', 'Chargement…'));
+        else if (!ytListe.length) liste.append(h('div', 'md-vide', ytErr ? 'Le pont ne répond pas' : ytTitre === 'Récents' ? 'Rien encore : cherche une vidéo' : 'Aucun résultat'));
       }
     };
     const chargeYt = async (q = 'Récents') => {
-      ytTitre = q; ytListe = null; dessineListe();
+      ytTitre = q; ytListe = null; ytErr = false; dessineListe();
       try { const r = q === 'Récents' ? await mmGet('/yt/historique') : await mmGet('/yt/recherche?q=' + encodeURIComponent(q)); ytListe = (r.items || r.res || []).slice(0, 24); }
-      catch { ytListe = []; }
+      catch { ytListe = []; ytErr = true; }
       if (src === 'yt') dessineListe();
     };
 
@@ -120,9 +135,9 @@ W.mmmedia = {
       try { e = await mmEtat(); } catch { return false; }
       if (!stations.length) { try { stations = (await mmGet('/stations')).stations || []; } catch { /* plus tard */ } }
       const n = maintenant();
-      const s = JSON.stringify([n?.type, n?.titre, n?.pause, src, (e.coran || {}).recitateurs?.length, stations.length, (e.youtube || {}).en_cours?.id]);
+      const s = JSON.stringify([n?.type, n?.titre, n?.pause, src, (e.coran || {}).recitateurs?.length, stations.length, (e.youtube || {}).en_cours?.id, e.minuteur, (e.selection || []).join(), src === 'enc' ? JSON.stringify([e.sonos, e.google]) : 0]);
       if (s !== sig) { sig = s; dessineNow(); dessineListe(); }
-      hpa.dessine();
+      hpa.dessine(); vg.dessine(); minu.dessine();
     }, 10000);
     dessineNow(); dessineListe();
     return { update: () => tick() };
