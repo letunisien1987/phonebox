@@ -720,7 +720,7 @@ public sealed class PageConfig
     /// </summary>
     public bool? Upright { get; set; }
     /// <summary>
-    /// Ma Maison (v76) : précision de la grille. 2 ou 4 = chaque case est divisée en 2 × 2 ou 4 × 4 petites cases, et les
+    /// Ma Maison (v76) : précision de la grille. 2 à 8 = chaque case est divisée en g × g petites cases, et les
     /// x/y/w/h des widgets de la page sont comptés en petites cases (placement plus libre). Null = grille normale.
     /// </summary>
     public int? Grain { get; set; }
@@ -1550,7 +1550,7 @@ public sealed partial class ConfigStore(string path)
                 ? reservedPage : UniqueLayoutId(LayoutId(tpl?.Id ?? p.Title, "page"), pageIds);
             if (!string.IsNullOrWhiteSpace(originalId)) originalIds.TryAdd(originalId, p.Id);
             if (p.Upright != true) p.Upright = null;
-            if (p.Grain is not (2 or 4)) p.Grain = null;
+            if (p.Grain is not (>= 2 and <= 8)) p.Grain = null;
             if (p.Reflow != "remonter") p.Reflow = null;
             var g = p.Grain ?? 1;
             p.Template = null;

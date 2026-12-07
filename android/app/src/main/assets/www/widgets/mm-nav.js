@@ -43,7 +43,7 @@ function actif(id) {
 }
 
 function verifier() {
-  const on = !PREVIEW && cfg.display?.pageBar === 'hidden' && pages.some((p) => p.id === 'mm-accueil');
+  const on = (!PREVIEW || new URLSearchParams(location.search).has('mm-rendu')) && cfg.display?.pageBar === 'hidden' && pages.some((p) => p.id === 'mm-accueil');
   document.body.classList.toggle('mm-libre', on);
   if (!on) { if (nav) nav.hidden = true; return; }
   if (!nav) monter();

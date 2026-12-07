@@ -26,7 +26,9 @@ public static class Catalog
 
     private static readonly JsonSerializerOptions Opts = new() { PropertyNameCaseInsensitive = true };
 
-    public static readonly string WidgetsJson = Read("widgets.json");
+    // Ma Maison : nos widgets sont dans un fichier à nous (widgets-maison.json), ajouté à la fin du catalogue officiel,
+    // pour que widgets.json reste identique à l'officiel (fusion des mises à jour sans conflit).
+    public static readonly string WidgetsJson = Merge(Read("widgets.json"), TryRead("widgets-maison.json"));
     public static readonly string TemplatesJson = Read("templates.json");
 
     public static readonly IReadOnlyList<TemplateDef> Templates =
@@ -46,6 +48,23 @@ public static class Catalog
         return doc.RootElement.EnumerateArray().ToDictionary(
             w => w.GetProperty("type").GetString()!,
             w => (w.GetProperty("minW").GetInt32(), w.GetProperty("minH").GetInt32()));
+    }
+
+    private static string Merge(string official, string? ours)
+    {
+        if (string.IsNullOrWhiteSpace(ours)) return official;
+        var a = System.Text.Json.Nodes.JsonNode.Parse(official)!.AsArray();
+        var i = 0; // en tête : la catégorie « Ma Maison » est la première de la liste de l’éditeur
+        foreach (var w in System.Text.Json.Nodes.JsonNode.Parse(ours)!.AsArray().ToList()) a.Insert(i++, w?.DeepClone());
+        return a.ToJsonString();
+    }
+
+    private static string? TryRead(string name)
+    {
+        using var s = AppPaths.Resource(name);
+        if (s is null) return null;
+        using var r = new StreamReader(s);
+        return r.ReadToEnd();
     }
 
     private static string Read(string name)

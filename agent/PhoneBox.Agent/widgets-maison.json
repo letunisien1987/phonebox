@@ -1,0 +1,2948 @@
+[
+ {
+  "type": "mmheure",
+  "category": "Ma Maison",
+  "name": "Heure et météo",
+  "icon": "🕒",
+  "desc": "Ma Maison. Petit : l’heure. Moyen : + la date. Grand : + météo dehors, dedans et CO₂.",
+  "w": 3,
+  "h": 3,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (toujours)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmmeteo",
+  "category": "Ma Maison",
+  "name": "Météo",
+  "icon": "🌤️",
+  "desc": "Ma Maison. Petit : température dehors. Moyen : + dedans. Grand : + CO₂ et vent (données du pont).",
+  "w": 6,
+  "h": 1,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (toujours)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmvoyage",
+  "category": "Ma Maison",
+  "name": "Voyage",
+  "icon": "✈️",
+  "desc": "Ma Maison. Prochain voyage (calculé sur pve). Petit : destination. Moyen/Grand : + « dans N jours ».",
+  "w": 3,
+  "h": 2,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "actif",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (un voyage approche)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmpriere",
+  "category": "Ma Maison",
+  "name": "Prière",
+  "icon": "🕌",
+  "desc": "Ma Maison. Petit : prochaine prière + compte à rebours. Moyen : + iqama. Grand : les 5 prières et leurs iqamas.",
+  "w": 6,
+  "h": 4,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (toujours)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmlampe",
+  "category": "Ma Maison",
+  "name": "Lampe",
+  "icon": "💡",
+  "desc": "Ma Maison. Une tuile par lampe (choisir la lampe). Petit : icône + nom. Moyen : + état. Grand : + curseur de luminosité.",
+  "w": 2,
+  "h": 2,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "entite",
+    "label": "Lampe",
+    "type": "select",
+    "default": "salon",
+    "section": "Source",
+    "choices": [
+     [
+      "salon",
+      "Salon"
+     ],
+     [
+      "sam",
+      "Salle à manger"
+     ],
+     [
+      "couloir",
+      "Couloir (plafonnier + anneau LED)"
+     ],
+     [
+      "chambre",
+      "Chambre"
+     ],
+     [
+      "baylassan",
+      "Baylassan"
+     ]
+    ]
+   },
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (la lampe est allumée)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "fenetre",
+      "Ouvrir la fenêtre de la lampe"
+     ],
+     [
+      "basculer",
+      "Allumer / éteindre"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "fenetre",
+      "Ouvrir la fenêtre de la lampe"
+     ],
+     [
+      "basculer",
+      "Allumer / éteindre"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmscenes",
+  "category": "Ma Maison",
+  "name": "Scènes",
+  "icon": "✨",
+  "desc": "Ma Maison. Petit : 4 ronds. Moyen : avec les noms + « Scène ». Grand : + « Lumières · N allumées » à gauche.",
+  "w": 12,
+  "h": 1,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (une scène est active)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmenceintes",
+  "category": "Ma Maison",
+  "name": "Enceintes",
+  "icon": "🔊",
+  "desc": "Ma Maison. Petit : lecture/pause + station. Moyen : + enceintes et volume. Grand : + stations favorites.",
+  "w": 12,
+  "h": 2,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "actif",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (la musique est lancée)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "menu",
+      "Menu musique"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "menu",
+      "Menu musique"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "type": "mmbandeau",
+  "category": "Ma Maison",
+  "name": "Bandeau",
+  "icon": "📰",
+  "desc": "Ma Maison. UN bandeau, source au choix : déchets, agenda, école, départs, colis. Petit : une ligne. Moyen : bandeau. Grand : détaillé.",
+  "w": 12,
+  "h": 2,
+  "minW": 1,
+  "minH": 1,
+  "options": [
+   {
+    "key": "source",
+    "label": "Source",
+    "type": "select",
+    "default": "dechets",
+    "section": "Source",
+    "choices": [
+     [
+      "dechets",
+      "Déchets (prochaine collecte)"
+     ],
+     [
+      "agenda",
+      "Agenda (prochain rendez-vous)"
+     ],
+     [
+      "baylassan",
+      "École de Baylassan"
+     ],
+     [
+      "departs",
+      "Départs bus et train"
+     ],
+     [
+      "colis",
+      "Colis"
+     ]
+    ]
+   },
+   {
+    "key": "titre",
+    "label": "Titre (vide = automatique)",
+    "type": "text",
+    "default": "",
+    "section": "Affichage"
+   },
+   {
+    "key": "icone",
+    "label": "Icône",
+    "type": "select",
+    "default": "",
+    "choices": [
+     [
+      "",
+      "Automatique"
+     ],
+     [
+      "accueil",
+      "accueil"
+     ],
+     [
+      "bus",
+      "bus"
+     ],
+     [
+      "co_colis",
+      "co_colis"
+     ],
+     [
+      "co_livre",
+      "co_livre"
+     ],
+     [
+      "dech_ordures",
+      "dech_ordures"
+     ],
+     [
+      "dech_papier",
+      "dech_papier"
+     ],
+     [
+      "dech_vert",
+      "dech_vert"
+     ],
+     [
+      "eclaircies",
+      "eclaircies"
+     ],
+     [
+      "livre",
+      "livre"
+     ],
+     [
+      "lumieres",
+      "lumieres"
+     ],
+     [
+      "lune",
+      "lune"
+     ],
+     [
+      "maison",
+      "maison"
+     ],
+     [
+      "media",
+      "media"
+     ],
+     [
+      "minut",
+      "minut"
+     ],
+     [
+      "mn_bell",
+      "mn_bell"
+     ],
+     [
+      "mn_lampe",
+      "mn_lampe"
+     ],
+     [
+      "mn_moon",
+      "mn_moon"
+     ],
+     [
+      "mn_power",
+      "mn_power"
+     ],
+     [
+      "mn_radio",
+      "mn_radio"
+     ],
+     [
+      "mn_sparkles",
+      "mn_sparkles"
+     ],
+     [
+      "mn_speaker",
+      "mn_speaker"
+     ],
+     [
+      "mn_sun",
+      "mn_sun"
+     ],
+     [
+      "mn_timer",
+      "mn_timer"
+     ],
+     [
+      "mn_tv",
+      "mn_tv"
+     ],
+     [
+      "pl_agenda",
+      "pl_agenda"
+     ],
+     [
+      "pl_ecole",
+      "pl_ecole"
+     ],
+     [
+      "pl_maison",
+      "pl_maison"
+     ],
+     [
+      "pl_sac",
+      "pl_sac"
+     ],
+     [
+      "pl_sport",
+      "pl_sport"
+     ],
+     [
+      "pl_vacances",
+      "pl_vacances"
+     ],
+     [
+      "pl_voyage",
+      "pl_voyage"
+     ],
+     [
+      "prieres",
+      "prieres"
+     ],
+     [
+      "soleil",
+      "soleil"
+     ],
+     [
+      "train",
+      "train"
+     ],
+     [
+      "tv",
+      "tv"
+     ],
+     [
+      "vent",
+      "vent"
+     ]
+    ]
+   },
+   {
+    "key": "couleur",
+    "label": "Couleur d’accent",
+    "type": "color",
+    "default": "#F5B544"
+   },
+   {
+    "key": "taille",
+    "label": "Taille",
+    "type": "select",
+    "default": "auto",
+    "choices": [
+     [
+      "auto",
+      "Automatique (selon la place)"
+     ],
+     [
+      "petit",
+      "Petit"
+     ],
+     [
+      "moyen",
+      "Moyen"
+     ],
+     [
+      "grand",
+      "Grand"
+     ]
+    ]
+   },
+   {
+    "key": "affichage",
+    "label": "Quand l’afficher",
+    "type": "select",
+    "default": "toujours",
+    "section": "Condition",
+    "choices": [
+     [
+      "toujours",
+      "Toujours"
+     ],
+     [
+      "actif",
+      "Seulement si actif (la source a quelque chose à montrer)"
+     ],
+     [
+      "plage",
+      "Pendant une plage horaire"
+     ]
+    ]
+   },
+   {
+    "key": "de",
+    "label": "De (ex. 06:00)",
+    "type": "text",
+    "default": "06:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "a",
+    "label": "À (ex. 09:00)",
+    "type": "text",
+    "default": "09:00",
+    "showWhen": {
+     "key": "affichage",
+     "is": "plage"
+    }
+   },
+   {
+    "key": "grandir",
+    "label": "Prend la place d’un widget caché au-dessus",
+    "type": "bool",
+    "default": false
+   },
+   {
+    "key": "toucher",
+    "label": "Toucher",
+    "type": "select",
+    "default": "defaut",
+    "section": "Actions",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   },
+   {
+    "key": "appui",
+    "label": "Appui long",
+    "type": "select",
+    "default": "defaut",
+    "choices": [
+     [
+      "defaut",
+      "Normal (comme d’habitude)"
+     ],
+     [
+      "rien",
+      "Rien"
+     ],
+     [
+      "page:mm-accueil",
+      "Ouvrir la page Accueil"
+     ],
+     [
+      "page:mm-lumieres",
+      "Ouvrir la page Lumières"
+     ],
+     [
+      "page:mm-media",
+      "Ouvrir la page Média"
+     ],
+     [
+      "page:mm-prieres",
+      "Ouvrir la page Prières"
+     ],
+     [
+      "page:mm-quran",
+      "Ouvrir la page Coran"
+     ],
+     [
+      "page:mm-colis",
+      "Ouvrir la page Colis"
+     ],
+     [
+      "page:mm-dechets",
+      "Ouvrir la page Déchets"
+     ],
+     [
+      "page:mm-maison",
+      "Ouvrir la page Maison"
+     ],
+     [
+      "page:mm-tv",
+      "Ouvrir la page TV"
+     ]
+    ]
+   }
+  ]
+ }
+]

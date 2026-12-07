@@ -691,7 +691,13 @@ body.mm-libre #dots { display: none !important; }
 .mxw-chip.on { background: #F5B544; color: #1C1407; }
 .mxw [role=button] { cursor: pointer; }
 /* page de widgets Ma Maison en grille fine : bord 18 px v75 et 10 px v75 entre deux widgets, comme la toile v75 */
-.page.mm-cartes { --mxz: calc(100vw / 928); padding: calc(var(--mxz) * 11px) calc(var(--mxz) * 13px); }
+.page.mm-cartes { --mxz: calc(100vw / 928); padding: calc(var(--mxz) * 11) calc(var(--mxz) * 13); }
 body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
 .page.mm-cartes > .grid.fine { margin: 0; height: 100%; }
-.page.mm-cartes > .grid.fine > .w { margin: calc(var(--mxz) * 5px); }
+.page.mm-cartes > .grid.fine > .w { margin: calc(var(--mxz) * 5.6); }
+/* couleur d'accent réglée dans l'éditeur (option couleur) : remplace le jaune Ma Maison dans ce widget */
+.mxw-coul .mx-tuile.on { background: var(--mm-on) !important; } .mxw-coul .mx-prheure, .mxw-coul .mx-pr.on b, .mxw-coul .mx-pr.on i, .mxw-coul .mx-deic { color: var(--mm-on); }
+.mxw-coul .mx-scenes .mx-sc.on, .mxw-coul .mxw-chip.on, .mxw-coul .mx-ico.mx-grand { background: var(--mm-on); }
+/* météo seule : la ligne v75, centrée verticalement dans sa case */
+.mxw-meteo { display: flex; flex-direction: column; justify-content: center; padding: 0 7px; }
+.mxw-meteo[data-taille=petit] .mx-mt { margin-right: 0; }

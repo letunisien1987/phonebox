@@ -1720,12 +1720,19 @@ function fitPreviewFrame(container, frame, viewport) {
   frame.style.height = height + 'px';
   frame.style.transform = `scale(${container.clientWidth / width})`;
 }
-const gridCols = () => editorScreen().cols;
-const gridRows = () => editorScreen().rows;
+// MA MAISON (grille fine, v76) : une page peut diviser chaque case en g × g (page.grain, 2 à 8). En paysage, l'éditeur
+// compte alors en petites cases : colonnes, lignes, tailles et tailles minimales × g. Debout, la page est rangée
+// automatiquement (main.js pageLayout), donc g = 1.
+const grainOf = (p) => (Number.isInteger(+p?.grain) && +p.grain >= 2 && +p.grain <= 8 ? +p.grain : 1);
+const editGrain = () => (cfg && !uprightOn() ? grainOf(cfg.pages?.[selPage]) : 1);
+const gridCols = () => editorScreen().cols * editGrain();
+const gridRows = () => editorScreen().rows * editGrain();
 let selPage = 0;
 let selWidget = -1;
 let activeStackSubIdx = -1;
-const widgetDef = (type) => catalog.widgets.find((w) => w.type === type) || { type, name: type, icon: '◻', options: [], minW: 1, minH: 1, w: 2, h: 2 };
+const rawDef = (type) => catalog.widgets.find((w) => w.type === type) || { type, name: type, icon: '◻', options: [], minW: 1, minH: 1, w: 2, h: 2 };
+// MA MAISON : sur une page en grille fine, tailles par défaut et minimales en petites cases
+const widgetDef = (type) => { const d = rawDef(type), g = editGrain(); return g === 1 ? d : { ...d, w: d.w * g, h: d.h * g, minW: d.minW * g, minH: d.minH * g }; };
 const curPage = () => cfg.pages[selPage];
 
 function deckCols() {
@@ -1753,6 +1760,7 @@ function optionShown(w, d, o) {
   if (!o.showWhen) return true;
   const driver = d.options.find((x) => x.key === o.showWhen.key);
   const v = driver ? optVal(w, driver) : undefined;
+  if ('is' in o.showWhen) return v === o.showWhen.is; // MA MAISON : option montrée seulement pour une valeur
   return v !== o.showWhen.not;
 }
 function optionLabel(w, d, o) {
@@ -1861,8 +1869,9 @@ function freeSpot(page, ww, hh, minW, minH, cols = gridCols(), rows = gridRows()
 function fitLandscapeFallbacks(page) {
   const hidden = page.widgets.filter((w) => w.landscapeHidden === true);
   if (!hidden.length) return;
-  const cols = catalog.cols || 12, rows = catalog.rows || 6;
-  const maxRows = tabletRowsOn() ? catalog.maxRows || 18 : rows;
+  const g = grainOf(page); // MA MAISON : grille fine
+  const cols = (catalog.cols || 12) * g, rows = (catalog.rows || 6) * g;
+  const maxRows = tabletRowsOn() ? (catalog.maxRows || 18) * g : rows;
   const occupied = { widgets: page.widgets.filter((w) => w.landscapeHidden !== true) };
   const position = (w) => w;
   for (const w of hidden) {
@@ -1914,10 +1923,10 @@ function fitPages(pages) {
     for (const w of p.widgets) {
       if (typeof w.id !== 'string') w.id = '';
       if (w.landscapeHidden !== true) delete w.landscapeHidden;
-      const d = widgetDef(w.type);
-      const cols = catalog.cols || 12, rows = catalog.maxRows || 18;
-      w.w = gridNum(w.w, Math.min(d.minW, cols), cols, d.w);
-      w.h = gridNum(w.h, Math.min(d.minH, rows), rows, d.h);
+      const d = rawDef(w.type), g = grainOf(p); // MA MAISON : grille fine = tout × g
+      const cols = (catalog.cols || 12) * g, rows = (catalog.maxRows || 18) * g;
+      w.w = gridNum(w.w, Math.min(d.minW * g, cols), cols, d.w * g);
+      w.h = gridNum(w.h, Math.min(d.minH * g, rows), rows, d.h * g);
       w.x = gridNum(w.x, 0, cols - w.w, 0);
       w.y = gridNum(w.y, 0, rows - w.h, 0);
       const u = w.upright, uc = EDITOR_SCREENS.upright.cols, ur = EDITOR_SCREENS.upright.rows;
@@ -2047,6 +2056,7 @@ function renderPageEditor() {
             changed(); renderPageEditor();
           } }), h('span')), t('s.js.photoBg')),
         ...(pbEnabled ? [h('span', { class: 'spacer' }), h('label', {}, t('s.js.photoBgDim')), pbRange, pbOutput] : []))));
+  $('peHead').firstChild.append(mmPageRow(p)); // MA MAISON : précision de la grille + « remonter »
   $('peHead').append(appearanceEditor(p, () => [cfg.display?.appearance], t('s.js.pageAppearance')));
   $('peRest').replaceChildren(
     h('p', { class: 'hint layout-hint', style: { margin: '6px 0 14px' } }, t('s.js.layoutHint')),
@@ -2059,6 +2069,29 @@ function renderPageEditor() {
   renderPalette();
   renderInspector();
   queuePreview();
+}
+
+// ---------------------------------------------------------------- MA MAISON : réglages de page (v76)
+// « Précision de la grille » : chaque case divisée en g × g pour placer et dimensionner plus librement. Changer la
+// précision convertit les positions des widgets de la page (rien ne bouge à l'écran).
+// « Quand un widget se cache » : comme PhoneBox (le voisin s'agrandit) ou « remonter » (ceux du dessous remontent).
+function mmPageRow(p) {
+  const sel = (label, title, value, choices, set) => h('label', { class: 'hint', title }, label + ' ',
+    h('select', { onchange: (e) => set(e.target.value) }, ...choices.map(([v, l]) => h('option', { value: v, selected: String(value) === v }, l))));
+  return h('div', { class: 'row', style: { gap: '14px', alignItems: 'center', marginTop: '10px' } },
+    sel('Précision de la grille', 'Divise chaque case en petites cases pour placer et redimensionner plus librement (toutes les pages).', grainOf(p),
+      [['1', 'Normale (12 colonnes)'], ['2', '× 2 (24 colonnes)'], ['3', '× 3 (36 colonnes)'], ['4', '× 4 (48 colonnes)'], ['5', '× 5 (60 colonnes)'], ['6', '× 6 (72 colonnes)'], ['8', '× 8 (96 colonnes)']],
+      (v) => { mmSetGrain(p, +v); changed(); renderPageEditor(); }),
+    sel('Quand un widget se cache', 'Un widget caché (affichage « si actif » ou plage horaire) laisse sa place.', p.reflow === 'remonter' ? 'remonter' : '',
+      [['', 'Son voisin s’agrandit (PhoneBox)'], ['remonter', 'Ceux du dessous remontent']],
+      (v) => { if (v) p.reflow = v; else delete p.reflow; changed(); }));
+}
+function mmSetGrain(p, g) {
+  const old = grainOf(p);
+  if (g === old) return;
+  for (const w of p.widgets || []) for (const k of ['x', 'y', 'w', 'h']) w[k] = Math.round((+w[k] || 0) * g / old);
+  for (const w of p.widgets || []) { w.w = Math.max(1, w.w); w.h = Math.max(1, w.h); }
+  if (g === 1) delete p.grain; else p.grain = g;
 }
 
 // ---------------------------------------------------------------- live preview
@@ -5491,7 +5524,11 @@ function fillDefaults() {
 
 async function load({ keepView = false } = {}) {
   // next to the settings page as ../panel/ (the agent serves the panel there, so does the web demo)
-  if (!gridLib) gridLib = await import('../panel/grid.js');
+  if (!gridLib) {
+    gridLib = await import('../panel/grid.js');
+    // MA MAISON : lignes des écrans tablette prises dans grid.js (la murale 1280 × 800 a 14 lignes, pas 8)
+    for (const k of ['tablet', 'wide']) { const s = EDITOR_SCREENS[k]; s.rows = gridLib.designGrid(s.previewW, s.previewH, { tabletRows: true }).rows || s.rows; }
+  }
   if (!catalogRaw) catalogRaw = await (await fetch('/api/catalog')).json();
   const res = await fetch('/api/settings');
   cfgVersion = res.headers.get('X-Config-Version');

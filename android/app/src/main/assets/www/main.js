@@ -2044,10 +2044,10 @@ export const isPortrait = () => window.innerHeight > window.innerWidth * 1.05;
 // Settings › Display › More rows on a tablet. Off by default, so an arranged tablet keeps its 12 × 6 pages.
 const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true });
 
-// Grille fine (Ma Maison v76) : une page peut diviser chaque case en 2 × 2 ou 4 × 4 (page.grain, réglé dans l'éditeur,
+// Grille fine (Ma Maison v76) : une page peut diviser chaque case en g × g, g = 2 à 8 (page.grain, réglé dans l'éditeur,
 // Pages › Précision). Ses widgets sont alors placés en petites cases ; à l'écran, la page a grain fois plus de colonnes
 // et de lignes, sans écart entre les cases (chaque widget garde sa marge, voir .grid.fine dans style.css).
-export const pageGrain = (page) => ([2, 4].includes(+page?.grain) ? +page.grain : 1);
+export const pageGrain = (page) => (Number.isInteger(+page?.grain) && +page.grain >= 2 && +page.grain <= 8 ? +page.grain : 1);
 
 function pageLayout(page, viewport, designed) {
   const g = pageGrain(page);
@@ -2465,7 +2465,8 @@ export function reflowPage(pi) {
       const below = shown.filter((s) => inside(area.get(s)) && area.get(s).y >= g.y + g.h);
       if (!below.length) { rest.push(m); continue; }
       for (const s of below) area.get(s).y -= g.h;
-      const big = below.reduce((b, s) => (area.get(s).h > area.get(b).h ? s : b));
+      // celui qui grandit : le widget réglé « Prend la place d'un widget caché » (option grandir), sinon le plus haut
+      const big = below.find((s) => s.ctx.o?.grandir === true) || below.reduce((b, s) => (area.get(s).h > area.get(b).h ? s : b));
       const by = area.get(big).y;
       area.get(big).h += g.h;
       for (const s of below) if (s !== big && area.get(s).y > by) area.get(s).y += g.h;

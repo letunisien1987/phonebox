@@ -25,6 +25,9 @@ const now = () => Date.now();
 const role = (el) => { el.setAttribute('role', 'button'); return el; };
 // « envoyer » : jamais depuis l'aperçu de l'éditeur
 const cmd = (c) => { if (!PREVIEW) mmCmd(c); };
+// banc de test : « ?preview=1&mm-rendu=1 » montre le vrai rendu (cartes cachées, barre de gauche) tout en restant un
+// aperçu (aucune commande envoyée). Dans l'éditeur, l'aperçu montre toujours toutes les cartes pour pouvoir les régler.
+const MM_RENDU = new URLSearchParams(location.search).has('mm-rendu'); // lu au chargement, sans PREVIEW (import circulaire)
 
 // ---------------------------------------------------------------- données partagées (un seul appel au pont)
 let E = null, vu = 0, minuteur = null;
@@ -70,14 +73,14 @@ function dansPlage(o) {
 }
 function widget(def) {
   return {
-    bare: true,
+    bare: true, needs: [],
     create(box, ctx) {
       const o = ctx.o || {};
       // cadre = toute la case (reçoit toucher / appui long) ; el = scène v75 mise à l'échelle à l'intérieur
       const el = h('div', 'mxw ' + def.classe), cadre = h('div', 'mxw-cadre', el);
       box.append(cadre);
       const c = { o, el, box, taille: '', z: 1, lw: 0, lh: 0, actions: {}, redessiner: () => dessiner() };
-      if (o.couleur) el.style.setProperty('--mxw-accent', o.couleur);
+      if (o.couleur && o.couleur.toUpperCase() !== '#F5B544') { el.style.setProperty('--mm-on', o.couleur); el.classList.add('mxw-coul'); }
       let cache = null;
       const mesurer = () => {
         c.z = z0(box);
@@ -92,7 +95,7 @@ function widget(def) {
         def.dessiner(c);
         // affichage conditionnel : « si actif » (décision du pont) ou plage horaire ; la page se recompose sans trou
         const vis = o.affichage === 'actif' ? (E ? !!def.actif(c) : true) : o.affichage === 'plage' ? dansPlage(o) : true;
-        const cacher = !vis && !PREVIEW;
+        const cacher = !vis && (!PREVIEW || MM_RENDU);
         if (cacher !== cache) { cache = cacher; box.hidden = cacher; if (ctx.reflow) ctx.reflow(); }
       }
       // toucher court / appui long (réglables) ; un bouton intérieur (play, volume, scène) garde son propre rôle
@@ -112,35 +115,51 @@ function widget(def) {
 // taille automatique d'après la place (px v75) : seuils propres à chaque widget
 const parAire = (pw, ph, gw, gh) => (lw, lh) => (lw >= gw && lh >= gh ? 'grand' : lw >= pw && lh >= ph ? 'moyen' : 'petit');
 
-// ================================================================ HEURE / MÉTÉO
+// ================================================================ HEURE (+ date, + météo)
+// petit = l'heure ; moyen = + la date ; grand = + la ligne météo (même rendu que v75)
+const f1 = (v) => (v == null ? null : (Math.round(v * 10) / 10).toFixed(1).replace('.', ','));
+function monterMeteo(c, cible) {
+  c.mIc = h('span', 'mx-mic'); c.mEx = h('span', 'mx-mt'); c.mIn = h('span', 'mx-mt mx-mu'); c.mCo = h('span', 'mx-mt mx-mu');
+  cible.append(h('div', 'mx-meteo', c.mIc, c.mEx, c.taille === 'petit' ? null : c.mIn, c.taille === 'grand' || c.type === 'heure' ? h('span', 'mx-mco', icone('vent', 'mx-i16'), c.mCo, h('span', 'mx-chev', '›')) : null));
+  c.hors = h('div', 'mx-hors', h('span', 'mx-pt'), 'Pont injoignable'); cible.append(c.hors);
+}
+function dessinerMeteo(c) {
+  c.hors.style.display = E === null && vu ? '' : 'none';
+  const ext = (E || {}).ext || {}, it = (E || {}).int || {};
+  c.mIc.replaceChildren(icone(c.o.icone && aIcone(c.o.icone) ? c.o.icone : aIcone(ext.ic) ? ext.ic : 'nuage', 'mx-i20'));
+  c.mEx.textContent = ext.t != null ? f1(ext.t) + '° ' + ((c.type !== 'heure' && c.o.titre) || ext.lieu || 'Brügg') : '— ' + ((c.type !== 'heure' && c.o.titre) || 'Brügg');
+  c.mIn.textContent = it.t != null ? f1(it.t) + '° int.' : '— int.';
+  c.mCo.textContent = it.co2 != null ? 'CO₂ ' + Math.round(it.co2) : 'CO₂ —';
+}
 W.mmheure = widget({
   classe: 'mxw-heure', horloge: true,
   taille: (lw, lh) => (lh >= 120 ? 'grand' : lh >= 90 ? 'moyen' : 'petit'),
   toucher: () => 'page:mm-maison',
   monter(c) {
+    c.type = 'heure';
     c.clock = h('div', 'mx-heure'); c.date = h('div', 'mx-date');
     c.el.append(c.clock);
     if (c.taille !== 'petit') c.el.append(c.date);
-    if (c.taille === 'grand') {
-      c.mIc = h('span', 'mx-mic'); c.mEx = h('span', 'mx-mt'); c.mIn = h('span', 'mx-mt mx-mu'); c.mCo = h('span', 'mx-mt mx-mu');
-      c.el.append(h('div', 'mx-meteo', c.mIc, c.mEx, c.mIn, h('span', 'mx-mco', icone('vent', 'mx-i16'), c.mCo, h('span', 'mx-chev', '›'))));
-      c.hors = h('div', 'mx-hors', h('span', 'mx-pt'), 'Pont injoignable'); c.el.append(c.hors);
-    }
+    if (c.taille === 'grand') monterMeteo(c, c.el);
   },
   dessiner(c) {
     const t = new Date();
     c.clock.textContent = p2(t.getHours()) + ':' + p2(t.getMinutes());
     c.date.textContent = (c.o.titre ? c.o.titre + ' · ' : '') + JOURS[t.getDay()] + ' ' + t.getDate() + ' ' + MOIS[t.getMonth()];
-    if (c.taille !== 'grand') return;
-    c.hors.style.display = E === null && vu ? '' : 'none';
-    const f1 = (v) => (v == null ? null : (Math.round(v * 10) / 10).toFixed(1).replace('.', ','));
-    const ext = (E || {}).ext || {}, it = (E || {}).int || {};
-    c.mIc.replaceChildren(icone(aIcone(ext.ic) ? ext.ic : 'nuage', 'mx-i20'));
-    c.mEx.textContent = ext.t != null ? f1(ext.t) + '° ' + (ext.lieu || 'Brügg') : '— Brügg';
-    c.mIn.textContent = it.t != null ? f1(it.t) + '° int.' : '— int.';
-    c.mCo.textContent = it.co2 != null ? 'CO₂ ' + Math.round(it.co2) : 'CO₂ —';
+    if (c.taille === 'grand') dessinerMeteo(c);
   },
   actif: () => true,
+});
+
+// ================================================================ MÉTÉO (seule)
+// petit = température dehors ; moyen = + dedans ; grand = + CO₂ (ligne météo v75)
+W.mmmeteo = widget({
+  classe: 'mxw-meteo',
+  taille: (lw) => (lw >= 330 ? 'grand' : lw >= 200 ? 'moyen' : 'petit'),
+  toucher: () => 'page:mm-maison',
+  monter(c) { monterMeteo(c, c.el); },
+  dessiner(c) { dessinerMeteo(c); },
+  actif: () => !!(E || {}).ext,
 });
 
 // ================================================================ VOYAGE
