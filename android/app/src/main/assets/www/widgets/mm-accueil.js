@@ -14,6 +14,7 @@ import { every } from './helpers.js';
 import { mmEtat, mmCmd, mmGet } from './mm-audio.js';
 import { mmMenu, mmVolet, appuiLong } from './mm-ui.js';
 import { icone, aIcone } from './mm-icones.js';
+import { ouvrirFenetre } from './mm-fenetre.js';
 
 const PIECES = [['salon', 'Salon'], ['sam', 'Salle à manger'], ['couloir', 'Couloir'], ['chambre', 'Chambre'], ['baylassan', 'Baylassan']];
 const SCENES = [['soiree', 'Soirée', 'mn_sparkles'], ['nuit', 'Nuit', 'mn_moon'], ['sortir', 'Je sors', 'mn_power'], ['coran', 'Coran', 'livre']];
@@ -70,12 +71,13 @@ W.mmhome = {
     const scPlus = h('button', 'mx-sc mx-scplus', h('span', 'mx-scr', plus('mx-i18')), h('span', null, 'Scène'));
     scPlus.onclick = () => { haptic(); goto('mm-lumieres'); };
     const scenes = pos(h('div', 'mx-scenes', ...scBtn.map((x) => x.b), scPlus), 0, 174, 911);
-    const fiche = (id) => { haptic(); goto('mm-lumieres'); setTimeout(() => window.dispatchEvent(new CustomEvent('mm-lampe', { detail: id })), 0); };
+    // fenêtre lampe façon HA (t_d3db6a9b) : flottante au-dessus de l'accueil, contenu propre à chaque lampe (pont pve)
+    const fiche = (id) => { haptic(); ouvrirFenetre(id); };
     const tuileA = (id) => (((acc().lampes || {}).tuiles) || []).find((x) => x.id === id) || {};
     const tuiles = PIECES.map(([id, nom]) => {
       const rond = h('span', 'mx-trond', icone('mn_lampe', 'mx-tic')), n = h('div', 'mx-tn', nom), s = h('div', 'mx-ts');
       const t = h('button', 'mx-tuile', rond, n, s);
-      // Couloir (2 lampes) : toucher = fiche ; autres : toucher = allumer/éteindre, appui long = fiche (fenêtre provisoire)
+      // Couloir (2 lampes) : toucher court = fenêtre ; autres : toucher = allumer/éteindre, appui long = fenêtre
       if (id === 'couloir') t.onclick = () => fiche(id);
       else appuiLong(t, () => fiche(id), () => {
         const a = tuileA(id);
