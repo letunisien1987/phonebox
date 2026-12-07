@@ -6,7 +6,7 @@
 // Le jeton HA reste sur pve ; chaque écriture d'automatisation est sauvegardée par le pont avant (retour arrière ici).
 import { h, haptic } from '../main.js';
 import { mmCmd, mmV2 } from './mm-audio.js';
-import { p2 } from './mm-ui.js';
+import { p2, curseurVertical } from './mm-ui.js';
 
 const PALETTE = ['#FF3B30', '#FF7A1A', '#FFC400', '#7ED321', '#00D5C0', '#21A7FF', '#7C4DFF', '#FF2B8E'];
 const DUREES = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600, 5400, 7200, 10800];
@@ -24,22 +24,8 @@ const IC = { off: 'M11 3h2v10h-2zM6.3 5.7 7.7 7.1a7 7 0 1 0 8.6 0l1.4-1.4A9 9 0 
 const svg = (d) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = `<path d="${d}"/>`; return s; };
 
 // ------------------------------------------------------------------ curseurs façon HA
-// curseur vertical « pilule » (luminosité) : rempli depuis le bas, envoi pendant le glissement (pas) et au lâcher
-function pilule({ val, fn, dis, pas = 260 }) {
-  const p = h('div', 'mf-pil' + (dis ? ' dis' : '')), r = h('div', 'mf-pilr'), t = h('div', 'mf-pilt');
-  p.append(r, t);
-  let der = -1, tp = 0, drag = false;
-  const aff = (v) => { r.style.height = Math.max(0, v) + '%'; t.textContent = v > 0 ? v + ' %' : 'Éteinte'; };
-  aff(val);
-  const pct = (ev) => { const b = p.getBoundingClientRect(); return Math.round(Math.min(100, Math.max(1, ((b.bottom - ev.clientY) / b.height) * 100))); };
-  const pousse = (v, fin) => { aff(v); const n = Date.now(); if ((v !== der && n - tp >= pas) || fin) { fn(v, fin); der = v; tp = n; } };
-  p.onpointerdown = (ev) => { if (dis) return; drag = true; p.setPointerCapture(ev.pointerId); haptic(); p.classList.add('drag'); pousse(pct(ev), false); };
-  p.onpointermove = (ev) => { if (drag) pousse(pct(ev), false); };
-  p.onpointerup = (ev) => { if (drag) { drag = false; p.classList.remove('drag'); pousse(pct(ev), true); } };
-  p.onpointercancel = () => { drag = false; p.classList.remove('drag'); };
-  p.enGlisse = () => drag;
-  return p;
-}
+// curseur vertical de luminosité : brique partagée curseurVertical (mm-ui.js), aussi utilisée par la tuile Lampe
+const pilule = ({ val, fn, dis, pas }) => curseurVertical({ val, fn, dis, pas, icone: svg(IC.bulb) });
 // curseur horizontal à fond dégradé + pouce rond (blanc, couleur, heure, délai, valeur) ; fn appelé au lâcher
 function curseur({ min, max, val, fond, fmt, fn, dis, pas = 1, snap }) {
   const c = h('div', 'mf-cur' + (dis ? ' dis' : '')), piste = h('div', 'mf-cpiste'), pouce = h('div', 'mf-cpouce'), txt = h('div', 'mf-cval');
@@ -75,7 +61,7 @@ export function ouvrirFenetre(id) {
   fond.onpointerdown = (ev) => { actT = now(); if (ev.target === fond) fermer(); };
   (document.getElementById('app') || document.body).append(fond);
   const msg = (t) => { let m = win.querySelector('.mf-msg'); if (!m) { m = h('div', 'mf-msg'); win.append(m); } m.textContent = t; clearTimeout(msgT); msgT = setTimeout(() => m.remove(), 2600); };
-  const glisse = () => [...win.querySelectorAll('.mf-pil,.mf-cur')].some((x) => x.enGlisse && x.enGlisse());
+  const glisse = () => [...win.querySelectorAll('.mmv,.mf-cur')].some((x) => x.enGlisse && x.enGlisse());
 
   async function charge() { const r = await mmV2({ q: 'fen_lampe', id }); if (fermee) return; if (r && r.ok) { f = r; } else if (!f) f = { err: (r && r.err) || 'Pont injoignable' }; if (!glisse() && !av) draw(); }
   function fermer() { if (fermee) return; fermee = true; clearInterval(tm); fond.remove(); if (ouverte && ouverte.id === id) ouverte = null; }

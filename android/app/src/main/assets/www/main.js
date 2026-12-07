@@ -26,6 +26,7 @@ import './widgets/prayer-times.js';
 import './widgets/coran.js';
 import './widgets/media.js';
 import './widgets/mm-accueil.js';
+import './widgets/mm-cartes.js';
 import './widgets/mm-lumieres.js';
 import './widgets/mm-prieres.js';
 import './widgets/mm-tv.js';
@@ -2043,11 +2044,22 @@ export const isPortrait = () => window.innerHeight > window.innerWidth * 1.05;
 // Settings › Display › More rows on a tablet. Off by default, so an arranged tablet keeps its 12 × 6 pages.
 const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true });
 
+// Grille fine (Ma Maison v76) : une page peut diviser chaque case en 2 × 2 ou 4 × 4 (page.grain, réglé dans l'éditeur,
+// Pages › Précision). Ses widgets sont alors placés en petites cases ; à l'écran, la page a grain fois plus de colonnes
+// et de lignes, sans écart entre les cases (chaque widget garde sa marge, voir .grid.fine dans style.css).
+export const pageGrain = (page) => ([2, 4].includes(+page?.grain) ? +page.grain : 1);
+
 function pageLayout(page, viewport, designed) {
+  const g = pageGrain(page);
   if (!viewport.portrait) return {
-    cols: designed.cols, rows: designed.rows,
-    at: (w) => landscapePlace(w) && placeWidget(w, designed.cols, designed.rows),
+    cols: designed.cols * g, rows: designed.rows * g, fine: g > 1,
+    at: (w) => landscapePlace(w) && placeWidget(w, designed.cols * g, designed.rows * g),
   };
+  if (g > 1) { // debout : la page fine est ramenée à la grille normale, puis rangée comme les autres
+    const base = new Map(page.widgets.map((w) => [w, { ...w, x: Math.floor((w.x || 0) / g), y: Math.floor((w.y || 0) / g), w: Math.max(1, Math.round((w.w || 1) / g)), h: Math.max(1, Math.round((w.h || 1) / g)) }]));
+    const packed = portraitLayout(widgetsOnGrid([...base.values()], designed.cols, designed.rows), viewport.cols);
+    return { cols: viewport.cols, rows: packed.rows, at: (w) => packed.pos.get(base.get(w)) };
+  }
   if (hasUprightLayout(page, (w) => !!W[w.type])) return {
     cols: UPRIGHT_COLS, rows: UPRIGHT_ROWS, at: uprightPlace,
   };
@@ -2090,10 +2102,11 @@ export function buildLayout() {
     const grid = h('div', 'grid');
     const pageAppearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance);
     const layout = pageLayout(p, viewport, designed);
-    if (portrait) {
+    if (portrait || layout.fine) {
       grid.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
       grid.style.gridTemplateRows = `repeat(${layout.rows}, minmax(0, 1fr))`;
     }
+    grid.classList.toggle('fine', !!layout.fine);
     let glass = false;
     for (const w of p.widgets) {
       const def = W[w.type];
@@ -2132,6 +2145,8 @@ export function buildLayout() {
     sec.dataset.id = p.id;
     // Ma Maison : une page « mm:… » est une toile plein écran (sans marge ni écart de grille PhoneBox)
     if (p.widgets.length === 1 && /^mm:/.test(p.widgets[0].options?.text || '')) sec.classList.add('mm-toile');
+    // page en grille fine avec des widgets Ma Maison (v76) : marges et écarts à l'échelle v75 (mamaison.css .mm-cartes)
+    if (layout.fine && p.widgets.some((w) => /^mm[a-z]/.test(w.type))) sec.classList.add('mm-cartes');
     pager.appendChild(sec);
   });
   // a new layout keeps the page that was showing; the first one (the app just opened), or one without that page, starts
@@ -2439,9 +2454,28 @@ export function reflowPage(pi) {
   const items = mounted.filter((m) => m.pi === pi);
   const area = new Map(items.map((m) => [m, { ...m.ctx.at }]));
   const shown = items.filter((m) => !m.ctx.box.hidden);
+  // Page réglée « Remonter » (éditeur, Pages › Quand un widget se cache) : les widgets du dessous, dans ses colonnes,
+  // remontent d'autant ; le plus haut d'entre eux reprend la place libérée en bas. Sans widget dessous : comme d'habitude.
+  let rest = null;
+  if (pages[pi]?.reflow === 'remonter') {
+    const gone = items.filter((m) => m.ctx.box.hidden).sort((a, b) => b.ctx.at.y - a.ctx.at.y);
+    rest = [];
+    for (const m of gone) {
+      const g = m.ctx.at, inside = (a) => a.x >= g.x && a.x + a.w <= g.x + g.w;
+      const below = shown.filter((s) => inside(area.get(s)) && area.get(s).y >= g.y + g.h);
+      if (!below.length) { rest.push(m); continue; }
+      for (const s of below) area.get(s).y -= g.h;
+      const big = below.reduce((b, s) => (area.get(s).h > area.get(b).h ? s : b));
+      const by = area.get(big).y;
+      area.get(big).h += g.h;
+      for (const s of below) if (s !== big && area.get(s).y > by) area.get(s).y += g.h;
+    }
+    for (const m of items) { const a = area.get(m); m.ctx.box.style.gridArea = `${a.y + 1} / ${a.x + 1} / span ${a.h} / span ${a.w}`; }
+    if (!rest.length) return;
+  }
   // A neighbour that grows can reach the next hidden widget (two hidden bars stacked above a widget), so the hidden
   // widgets are tried again until none is left or none moves.
-  let left = items.filter((m) => m.ctx.box.hidden);
+  let left = rest || items.filter((m) => m.ctx.box.hidden);
   for (let moved = true; moved && left.length;) {
     moved = false;
     left = left.filter((gone) => {

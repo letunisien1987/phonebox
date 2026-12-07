@@ -595,11 +595,21 @@ body.mm-libre #dots { display: none !important; }
 .mf-lampe.seule .mf-lc { gap: 28px; }
 .mf-lr { flex: 1; min-width: 0; }
 .mf-sec { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 10px 0 6px; } .mf-lr > .mf-sec:first-child { margin-top: 0; }
-.mf-pil { position: relative; width: 104px; height: 290px; border-radius: 30px; background: #2F2F35; overflow: hidden; touch-action: none; flex: none; }
-.mf-lampe.seule .mf-pil { width: 130px; height: 330px; }
-.mf-pilr { position: absolute; left: 0; right: 0; bottom: 0; background: var(--mm-on); transition: height .15s; } .mf-pil.drag .mf-pilr { transition: none; }
-.mf-pilt { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: 17px; font-weight: 700; color: var(--text); mix-blend-mode: difference; }
-.mf-pil.dis { opacity: .35; }
+/* Curseur vertical partagé (mm-ui.js curseurVertical, v76) : fenêtre lampe, tuile Lampe grande… */
+.mmv { position: relative; width: 104px; height: 290px; border-radius: 30px; background: #2A2A30; overflow: hidden; touch-action: none; flex: none; box-shadow: inset 0 0 0 1px #3A3A42; }
+.mf-lampe .mmv { width: 104px; height: 290px; } .mf-lampe.seule .mmv { width: 130px; height: 330px; }
+.mmv-r { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, #E89B2C, var(--mm-on)); transition: height .15s; }
+.mmv.drag .mmv-r, .mmv.drag .mmv-p { transition: none; }
+.mmv-g { position: absolute; inset: 18% 0 18% 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; pointer-events: none; }
+.mmv-g i { display: block; width: 22%; height: 2px; border-radius: 1px; background: #FFFFFF26; }
+.mmv-p { position: absolute; left: 50%; width: 44%; height: 18px; margin-left: -22%; border-radius: 9px; background: #fff; box-shadow: 0 2px 8px #0008; transition: bottom .15s; }
+.mmv.zero .mmv-p { bottom: 10px !important; }
+.mmv-t { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: 17px; font-weight: 700; color: var(--text); text-shadow: 0 1px 3px #000a; }
+.mmv-a { position: absolute; left: 6px; right: 6px; top: 42px; text-align: center; font-size: 12px; line-height: 1.25; color: var(--sub, #A1A1AA); }
+.mmv-ic { position: absolute; left: 0; right: 0; bottom: 36px; display: flex; justify-content: center; pointer-events: none; }
+.mmv-ic svg { width: 26px; height: 26px; fill: #FFFFFF59; } .mmv:not(.zero) .mmv-ic svg { fill: #1A1206AA; }
+.mmv.zero .mmv-t { color: #D4D4D8; }
+.mmv.dis { opacity: .35; }
 .mf-big { width: 104px; height: 290px; border-radius: 30px; border: 0; background: #2F2F35; color: var(--muted); display: flex; flex-direction: column; overflow: hidden; padding: 0; font: inherit; font-weight: 700; flex: none; }
 .mf-lampe.seule .mf-big { width: 130px; height: 330px; }
 .mf-big > div { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 15px; width: 100%; }
@@ -646,3 +656,42 @@ body.mm-libre #dots { display: none !important; }
 .mf-json { height: 260px; background: #0E0E10; color: #E4E4E7; border: 1px solid var(--line); border-radius: 12px; font: 13px/1.4 monospace; padding: 10px; resize: none; }
 .mf-lr.hors .mf-chip, .mf-lr.hors .mf-pt, .mf-lr.hors .mf-cur { opacity: .35; pointer-events: none; }
 .mf-pc .mf-ln { font-size: 15px; white-space: nowrap; } .mf-pc .mf-ls { font-size: 12px; }
+
+/* ===== v76 : widgets Ma Maison (mm-cartes.js). Chaque widget = une case ; sa scène est dessinée en px v75 puis
+   mise à l'échelle (largeur de la page / 928), donc même rendu que l'Accueil v75. Tailles : data-taille. ===== */
+.w.bare > .mxw-cadre { position: absolute; inset: 0; overflow: hidden; touch-action: manipulation; }
+.mxw { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-family: Manrope, Roboto, sans-serif; color: #F4F4F5; box-sizing: border-box; }
+.mxw > * { box-sizing: border-box; }
+/* heure + date + météo (blocs en flux, mêmes tailles de texte que v75) */
+.mxw-heure { padding: 6px 7px; } .mxw-heure .mx-date { margin: 0 0 6px 2px; } .mxw-heure .mx-hors { margin-top: 4px; }
+.mxw-heure[data-taille=petit] .mx-heure { font-size: 48px; line-height: 50px; }
+.mxw-voyage { padding-top: 10px; }
+/* cartes : remplissent la case */
+.mxw-carte { position: absolute !important; inset: 0; }
+.mxw-priere .mx-prl { top: 33px; } .mxw-priq { left: 18px; top: 84px; font-size: 14px; font-weight: 700; color: #F5B544; line-height: 18px; }
+.mxw-priere[data-taille=petit] .mx-titre { font-size: 12.5px; top: 10px; } .mxw-priere[data-taille=petit] .mx-prl { top: 28px; font-size: 21px; } .mxw-priere[data-taille=petit] .mx-prinfo { top: 58px; }
+/* lampe : la tuile remplit la case ; grande = tuile + curseur vertical à droite */
+.mxw-lampe .mxw-tuile { position: absolute !important; inset: 0; height: auto; }
+.mxw-lampe[data-taille=petit] .mx-tn { top: auto; bottom: 10px; }
+.mxw-lampe[data-taille=grand] .mx-trond { width: 40px; height: 40px; } .mxw-lampe[data-taille=grand] .mx-tn { top: 56px; font-size: 18px; right: 100px; } .mxw-lampe[data-taille=grand] .mx-ts { top: 80px; font-size: 13.5px; right: 100px; }
+.mxw-lampe .mmv { position: absolute; right: 10px; top: 10px; bottom: 10px; width: 76px; height: auto; border-radius: 22px; }
+.mxw-lampe .mx-tuile.on .mmv { background: #00000024; box-shadow: none; }
+/* scènes : grande = « Lumières · n » à gauche + pastilles à droite (v75) */
+.mxw-scenes { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mxw-scenes .mxw-scr { margin-left: auto; }
+.mxw-scenes[data-taille=petit] .mx-sc { padding: 0 4px; }
+/* bandeau / enceintes : le bandeau remplit la case, contenu centré verticalement */
+.mxw-bandeau > .mx-band, .mxw-enc > .mx-band { position: absolute; inset: 0; }
+.mxw-enc[data-taille=grand] > .mx-band { bottom: auto; height: 76px; }
+.mxw-ligne .mx-bq { flex: none; margin: 0; } .mxw-ligne .mx-agv { -webkit-line-clamp: 1; font-size: 15.5px; }
+.mxw-de-g { flex-direction: row; } .mxw-de-g .mx-bc { display: flex; flex-direction: column; gap: 2px; } .mxw-de-g .mx-dec { white-space: normal; }
+.mxw-colis { position: absolute; left: 0; top: 0; }
+.mxw-chips { position: absolute; left: 0; right: 0; top: 86px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mxw-chip { height: 40px; border-radius: 20px; background: #1A1A1C; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.mxw-chip.on { background: #F5B544; color: #1C1407; }
+.mxw [role=button] { cursor: pointer; }
+/* page de widgets Ma Maison en grille fine : bord 18 px v75 et 10 px v75 entre deux widgets, comme la toile v75 */
+.page.mm-cartes { --mxz: calc(100vw / 928); padding: calc(var(--mxz) * 11px) calc(var(--mxz) * 13px); }
+body.mm-libre .page.mm-cartes { --mxz: calc((100vw - var(--mm-nav)) / 928); }
+.page.mm-cartes > .grid.fine { margin: 0; height: 100%; }
+.page.mm-cartes > .grid.fine > .w { margin: calc(var(--mxz) * 5px); }

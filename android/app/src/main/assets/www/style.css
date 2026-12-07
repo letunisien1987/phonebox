@@ -2664,3 +2664,8 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .cb-row:focus-visible { outline: 2px solid var(--accent, #4c8dff); outline-offset: 1px; }
 .cb-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
 .cb-row small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+
+/* Grille fine (page.grain = 2 ou 4, Ma Maison v76) : des cases petites, sans écart entre elles ; chaque widget garde
+   l'écart habituel autour de lui (8 px en tout entre deux widgets), et le bord de la page reste le même. */
+.grid.fine { gap: 0; margin: -4px; height: calc(100% + 8px); }
+.grid.fine > .w { margin: 4px; min-width: 0; min-height: 0; }

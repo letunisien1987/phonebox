@@ -719,6 +719,13 @@ public sealed class PageConfig
     /// upright, the panel packs the landscape page into columns by itself.
     /// </summary>
     public bool? Upright { get; set; }
+    /// <summary>
+    /// Ma Maison (v76) : précision de la grille. 2 ou 4 = chaque case est divisée en 2 × 2 ou 4 × 4 petites cases, et les
+    /// x/y/w/h des widgets de la page sont comptés en petites cases (placement plus libre). Null = grille normale.
+    /// </summary>
+    public int? Grain { get; set; }
+    /// <summary>Ma Maison (v76) : « remonter » = quand un widget se cache, ceux du dessous remontent (pas de trou). Null = d'origine.</summary>
+    public string? Reflow { get; set; }
 
     /// <summary>Create the page from this template (templates.json) when it has no widgets yet.</summary>
     public string? Template { get; set; }
@@ -1543,6 +1550,9 @@ public sealed partial class ConfigStore(string path)
                 ? reservedPage : UniqueLayoutId(LayoutId(tpl?.Id ?? p.Title, "page"), pageIds);
             if (!string.IsNullOrWhiteSpace(originalId)) originalIds.TryAdd(originalId, p.Id);
             if (p.Upright != true) p.Upright = null;
+            if (p.Grain is not (2 or 4)) p.Grain = null;
+            if (p.Reflow != "remonter") p.Reflow = null;
+            var g = p.Grain ?? 1;
             p.Template = null;
             p.Type = null;
             p.Options = null;
@@ -1556,10 +1566,11 @@ public sealed partial class ConfigStore(string path)
                 w.Appearance?.Normalize(widget: true);
                 if (w.LandscapeHidden != true) w.LandscapeHidden = null;
                 var (minW, minH) = Catalog.MinSize(w.Type);
-                w.W = Math.Clamp(w.W, Math.Min(minW, Catalog.Cols), Catalog.Cols);
-                w.H = Math.Clamp(w.H, Math.Min(minH, Catalog.MaxRows), Catalog.MaxRows);
-                w.X = Math.Clamp(w.X, 0, Catalog.Cols - w.W);
-                w.Y = Math.Clamp(w.Y, 0, Catalog.MaxRows - w.H);
+                // grille fine : tout est compté en petites cases (g par case)
+                w.W = Math.Clamp(w.W, Math.Min(minW * g, Catalog.Cols * g), Catalog.Cols * g);
+                w.H = Math.Clamp(w.H, Math.Min(minH * g, Catalog.MaxRows * g), Catalog.MaxRows * g);
+                w.X = Math.Clamp(w.X, 0, Catalog.Cols * g - w.W);
+                w.Y = Math.Clamp(w.Y, 0, Catalog.MaxRows * g - w.H);
                 // an upright place counts only on a page arranged for upright, and stays inside its 6 × 12 grid
                 if (p.Upright != true) w.Upright = null;
                 else if (w.Upright is { } u)

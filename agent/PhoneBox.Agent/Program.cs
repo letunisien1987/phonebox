@@ -434,6 +434,19 @@ app.MapGet("/", () =>
     return Results.Content(r.ReadToEnd(), "text/html; charset=utf-8");
 });
 // The phone's panel (embedded at build time) for the live preview in the layout editor; local port only.
+// Ma Maison (v76) : l'aperçu de l'éditeur montre les widgets Ma Maison avec les vraies données du pont pve.
+// LECTURE SEULE : seul /etat est relayé (jamais /cmd), adresse du pont = variable MM_PONT (défaut 192.168.1.3:8100).
+app.MapGet("/mm/etat", async () =>
+{
+    try
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+        var pont = Environment.GetEnvironmentVariable("MM_PONT") ?? "http://192.168.1.3:8100";
+        return Results.Text(await http.GetStringAsync(pont.TrimEnd('/') + "/etat"), "application/json");
+    }
+    catch { return Results.StatusCode(502); }
+});
+
 app.MapGet("/panel/{*file}", (string? file, HttpRequest req) =>
 {
     if (string.IsNullOrEmpty(file) && !req.Path.Value!.EndsWith('/')) return Results.Redirect("/panel/" + req.QueryString);

@@ -77,6 +77,34 @@ export function glisseur(r) {
   return piste;
 }
 
+// Curseur VERTICAL réutilisable (v76) : luminosité d'une lampe, volume… Piste arrondie, remplissage depuis le bas, poignée
+// blanche toujours visible (même à 0), graduations, valeur en haut, icône en bas. Éteint = poignée en bas + « Éteinte »
+// et l'aide « glisser vers le haut ». Envoi pendant le glissement (un par pas, ms) et toujours au lâcher : fn(v, fin).
+// { val, fn, dis, pas, min = 1, texte0 = 'Éteinte', icone } ; el.poser(v) met à jour sans rien envoyer.
+export function curseurVertical({ val = 0, fn, dis, pas = 260, min = 1, texte0 = 'Éteinte', icone }) {
+  const c = h('div', 'mmv' + (dis ? ' dis' : '')), r = h('div', 'mmv-r'), p = h('div', 'mmv-p'), t = h('div', 'mmv-t'), a = h('div', 'mmv-a');
+  const gr = h('div', 'mmv-g', ...[1, 2, 3, 4].map(() => h('i', null)));
+  c.append(gr, r, p, t, a);
+  if (icone) c.append(h('div', 'mmv-ic', icone));
+  let der = -1, tp = 0, drag = false;
+  const aff = (v) => {
+    const x = Math.max(0, Math.min(100, v));
+    r.style.height = x + '%'; p.style.bottom = `calc(${x}% - ${x * 0.18}px)`;
+    t.textContent = x > 0 ? x + ' %' : texte0; a.textContent = x > 0 ? '' : 'Glisser vers le haut';
+    c.classList.toggle('zero', x <= 0);
+  };
+  aff(val);
+  const pct = (ev) => { const b = c.getBoundingClientRect(); return Math.round(Math.min(100, Math.max(min, ((b.bottom - ev.clientY) / b.height) * 100))); };
+  const pousse = (v, fin) => { aff(v); const n = Date.now(); if ((v !== der && n - tp >= pas) || fin) { if (!(fin && v === der)) fn(v, fin); der = v; tp = n; } };
+  c.onpointerdown = (ev) => { if (dis) return; drag = true; c.setPointerCapture(ev.pointerId); haptic(); c.classList.add('drag'); pousse(pct(ev), false); };
+  c.onpointermove = (ev) => { if (drag) pousse(pct(ev), false); };
+  c.onpointerup = (ev) => { if (drag) { drag = false; c.classList.remove('drag'); pousse(pct(ev), true); } };
+  c.onpointercancel = () => { drag = false; c.classList.remove('drag'); };
+  c.enGlisse = () => drag;
+  c.poser = (v) => { if (!drag) aff(v); };
+  return c;
+}
+
 // Volet de détail plein écran (pages sans entrée dans la barre : transports, planning…). Fermer = bouton Retour.
 export function mmVolet(titre, contenu) {
   document.querySelectorAll('.mmu-volet').forEach((n) => n.remove());
