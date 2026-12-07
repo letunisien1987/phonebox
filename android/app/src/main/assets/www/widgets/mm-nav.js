@@ -37,7 +37,8 @@ function monter() {
 }
 
 function actif(id) {
-  const cible = AUSSI[id] || id;
+  // v80 : la page Passage (écran de passage) est une Accueil allégée : l'onglet Accueil reste allumé
+  const cible = AUSSI[id] || (id === 'mm-passage' ? 'mm-accueil' : id);
   const connu = ENTREES.some((x) => x[2] === cible);
   for (const [b, page] of btns) b.classList.toggle('on', connu ? page === cible : page === null);
 }
