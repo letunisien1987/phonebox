@@ -349,3 +349,35 @@ body::before { display: none !important; }
 .ml-msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #F5B544; color: #1C1407; padding: 10px 18px; border-radius: 16px; font-weight: 700; z-index: 950; }
 @keyframes mlsec { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .ml-sh { animation: mlsec .15s; }
+
+/* Phase 2 — Prières (mm-prieres.js) */
+.mp-corps { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+.mp-gauche { display: flex; flex-direction: column; align-items: center; background: #18181B; border-radius: 20px; padding: 14px; }
+.mp-ring { position: relative; width: 200px; height: 200px; } .mp-anneau { width: 200px; height: 200px; display: block; }
+.mp-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.mp-avant { font-size: 34px; font-weight: 700; color: var(--mm-on); } .mp-avant2 { font-size: 14px; color: var(--muted); font-weight: 600; }
+.mp-nom { margin-top: 10px; font-size: 26px; font-weight: 700; } .mp-heure { font-size: 34px; font-weight: 700; color: var(--mm-on); }
+.mp-iq { font-size: 14px; color: var(--muted); font-weight: 600; } .mp-mosq { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.mp-droite { background: #18181B; border-radius: 20px; padding: 6px 14px; }
+.mp-lig { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #2A2A2F; } .mp-lig:first-child { border-top: 0; }
+.mp-ln { flex: 1; font-size: 18px; font-weight: 600; } .mp-lh { font-size: 20px; font-weight: 700; min-width: 64px; } .mp-li { font-size: 13px; color: var(--muted); min-width: 100px; }
+.mp-lig.next .mp-ln, .mp-lig.next .mp-lh { color: var(--mm-on); }
+.mp-cl { width: 46px; height: 46px; padding: 10px; border: 0; border-radius: 50%; background: #2F2F35; flex: none; } .mp-cl.on { color: var(--mm-on); } .mp-cl.off { color: var(--muted); } div.mp-cl { opacity: .5; }
+.mp-jum { font-size: 14px; color: var(--muted); padding: 8px 0 4px; border-top: 1px solid #2A2A2F; }
+.mp-boutons { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; } .mp-boutons .ml-sc { min-width: 150px; }
+.mp-sem { padding: 8px 12px; } .mp-sg { display: grid; grid-template-columns: 190px repeat(6, 1fr); align-items: center; min-height: 52px; border-top: 1px solid #2A2A2F; font-size: 18px; font-weight: 500; }
+.mp-sg.mp-sh { border-top: 0; min-height: 36px; font-size: 13px; color: var(--muted); font-weight: 600; } .mp-sj { font-weight: 600; } .mp-sg.auj .mp-sj { color: var(--text); }
+.mp-sc { text-align: center; } .mp-sc.next { color: var(--mm-on); font-weight: 700; } .mp-jm { margin-left: 8px; font-size: 12px; color: var(--mm-on); font-weight: 600; }
+.mp-rgcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .mp-rglist { display: flex; flex-direction: column; gap: 8px; }
+.mp-rg { display: flex; align-items: center; gap: 10px; background: #18181B; border-radius: 18px; padding: 10px 14px; min-height: 62px; } .mp-rg.sel { outline: 2px solid var(--mm-on); }
+.mp-rgt { flex: 1; min-width: 0; } .mp-rgn { font-size: 17px; font-weight: 700; } .mp-rgs { font-size: 13px; color: var(--muted); font-weight: 500; }
+.mp-sw { color: var(--muted); } .mp-sw.on { color: var(--mm-onink); }
+.mp-vv { font-size: 30px; font-weight: 700; color: var(--mm-on); } .mp-bar { height: 14px; border-radius: 7px; background: #2F2F35; overflow: hidden; margin: 6px 0; } .mp-bar6 { height: 6px; } .mp-barf { height: 100%; background: var(--mm-on); border-radius: 7px; }
+.mp-ro { pointer-events: none; } .mp-fixes { margin-top: 10px; } .mp-fx { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; border-top: 1px solid #2A2A2F; } .mp-fx b { color: var(--muted); }
+.mp-note { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.mp-adhan { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; text-align: center; }
+.mp-at { font-size: 18px; color: var(--muted); font-weight: 600; } .mp-anom { font-size: 56px; font-weight: 700; } .mp-aheure { font-size: 44px; font-weight: 700; color: var(--mm-on); }
+.mp-aiq { font-size: 18px; margin-top: 6px; font-weight: 600; } .mp-aenc { font-size: 15px; color: var(--muted); margin-top: 4px; } .mp-apos { font-size: 18px; margin-top: 12px; font-weight: 600; }
+.mp-adhan .mp-bar { width: 360px; } .mp-abt { justify-content: center; margin-top: 22px; }
+.mp-cl svg, .mp-sw svg { width: 100%; height: 100%; fill: currentColor; display: block; } .mp-cl { box-sizing: border-box; }
+.mp-sw { box-sizing: border-box; }
