@@ -149,7 +149,7 @@ public sealed class AgentConfig
         pages = PagesFor(deviceId).Select(p => new
         {
             p.Id, p.Title, p.Icon, p.Enabled, p.IdleSec, p.Appearance, p.PhotoBg, p.Upright,
-            p.Grain, p.Reflow, // Ma Maison (v76) : grille fine et « remonter », lus par la tablette
+            p.Grain, p.Reflow, p.EmptyTap, // Ma Maison (v76) : grille fine et « remonter », lus par la tablette
             widgets = (p.Widgets ?? []).Select(w => new
             {
                 w.Id, w.Type, w.X, w.Y, w.W, w.H, w.Appearance, w.Upright, w.LandscapeHidden,
@@ -278,6 +278,12 @@ public sealed class NightConfig
     public string Start { get; set; } = "00:30";
     public string End { get; set; } = "07:30";
     public double Brightness { get; set; } = 0.02;
+    /// <summary>Ma Maison (v80) : « clock » = écran de nuit (horloge seule, d'origine) ; « dim » = les pages restent,
+    /// seulement la luminosité de nuit.</summary>
+    public string Style { get; set; } = "clock";
+    /// <summary>Ma Maison (v80) : clé d'une valeur envoyée (API push ou MQTT, ex. depuis Home Assistant), 0 à 100 % ;
+    /// quand elle existe elle remplace la luminosité de nuit ci-dessus. Vide = off.</summary>
+    public string BrightnessKey { get; set; } = "";
     /// <summary>
     /// A flashlight icon on the night screen (#369): off, flash (the phone's camera flash, or the white screen when it
     /// has none) or screen (white at full brightness).
@@ -408,6 +414,17 @@ public sealed class DisplayConfig
     /// <summary>Ma Maison : applis autorisées pendant le kiosque complet (PhoneBox propriétaire de l'appareil), noms de
     /// paquet séparés par des virgules. PhoneBox est toujours autorisé. Sans propriétaire, sans effet.</summary>
     public string KioskApps { get; set; } = "org.linphone, com.android.settings";
+    /// <summary>Ma Maison (v80) : toucher de réveil. Les touchers qui arrivent pendant ce délai après l'allumage de
+    /// l'écran (et ceux qui l'allument) sont ignorés, pour qu'un toucher qui réveille ne fasse que réveiller. 0 = off.</summary>
+    public int WakeTouchIgnoreMs { get; set; } = 1000;
+    /// <summary>Ma Maison (v80) : brique « caméra → serveur ». Écran allumé seulement : la caméra frontale envoie des
+    /// images (JPEG, aucune copie gardée sur l'appareil) à cette adresse, qui répond par les prénoms reconnus.</summary>
+    public bool CameraUpload { get; set; }
+    public string CameraUploadUrl { get; set; } = "";
+    /// <summary>Secondes d'envoi au plus après chaque allumage (la caméra s'arrête ensuite, ou dès que l'écran s'éteint).</summary>
+    public int CameraUploadSec { get; set; } = 20;
+    /// <summary>Score minimal (0 à 1) d'un prénom pour être affiché.</summary>
+    public double CameraMinScore { get; set; } = 0.6;
     /// <summary>The panel is the phone's home app: it starts after a reboot and Home returns to it.</summary>
     public bool HomeScreen { get; set; }
 
@@ -730,6 +747,8 @@ public sealed class PageConfig
     public int? Grain { get; set; }
     /// <summary>Ma Maison (v76) : « remonter » = quand un widget se cache, ceux du dessous remontent (pas de trou). Null = d'origine.</summary>
     public string? Reflow { get; set; }
+    /// <summary>Ma Maison (v80) : toucher une zone vide de la page ouvre cette page (id). Null = rien.</summary>
+    public string? EmptyTap { get; set; }
 
     /// <summary>Create the page from this template (templates.json) when it has no widgets yet.</summary>
     public string? Template { get; set; }
@@ -1272,6 +1291,11 @@ public sealed partial class ConfigStore(string path)
         var lang = (c.Display.Language ?? "").Trim();
         c.Display.KioskApps = string.Join(", ", (c.Display.KioskApps ?? "").Split([',', ';', '\n', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(a => System.Text.RegularExpressions.Regex.IsMatch(a, @"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")).Distinct().Take(20));
+        c.Display.WakeTouchIgnoreMs = Math.Clamp(c.Display.WakeTouchIgnoreMs, 0, 5000);
+        c.Display.CameraUploadSec = Math.Clamp(c.Display.CameraUploadSec, 3, 300);
+        c.Display.CameraMinScore = Math.Clamp(c.Display.CameraMinScore, 0, 1);
+        c.Display.CameraUploadUrl = (c.Display.CameraUploadUrl ?? "").Trim();
+        if (c.Display.CameraUploadUrl.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(c.Display.CameraUploadUrl, @"^https?://\S+$")) c.Display.CameraUploadUrl = "";
         c.Display.Language = DisplayConfig.Languages.FirstOrDefault(l => l.Equals(lang, StringComparison.OrdinalIgnoreCase)) ?? "auto";
         c.Display.SwitchCountdownSec = Math.Clamp(c.Display.SwitchCountdownSec, 0, 30);
         c.Display.TouchGraceSec = Math.Clamp(c.Display.TouchGraceSec, 0, 600);
@@ -1320,6 +1344,8 @@ public sealed partial class ConfigStore(string path)
         c.Night.Brightness = Math.Clamp(c.Night.Brightness, 0.01, 1);
         c.Night.Torch = c.Night.Torch?.Trim().ToLowerInvariant() switch { "flash" => "flash", "screen" => "screen", _ => "off" };
         if (!NightConfig.TorchMinutes.Contains(c.Night.TorchMin)) c.Night.TorchMin = 5;
+        c.Night.Style = c.Night.Style?.Trim().ToLowerInvariant() == "dim" ? "dim" : "clock";
+        c.Night.BrightnessKey = (c.Night.BrightnessKey ?? "").Trim();
 
         c.Pages = NormalizePages(c.Pages, out var originalPageIds);
         // an exact match first; a reference with stray spaces around it still finds the page it names
@@ -1549,6 +1575,7 @@ public sealed partial class ConfigStore(string path)
             p.Icon = IconText.Repair(p.Icon);
             p.Title = p.Title.Trim();
             if (p.IdleSec is { } idleSec) p.IdleSec = Math.Clamp(idleSec, 0, 86400);
+            p.EmptyTap = string.IsNullOrWhiteSpace(p.EmptyTap) ? null : p.EmptyTap.Trim();
             // a photo background is off unless enabled; its dim is a percentage like the wallpaper's
             if (p.PhotoBg is { } photoBg) { photoBg.Dim = Math.Clamp(photoBg.Dim, 0, 90); if (!photoBg.Enabled) p.PhotoBg = null; }
             var originalId = p.Id;

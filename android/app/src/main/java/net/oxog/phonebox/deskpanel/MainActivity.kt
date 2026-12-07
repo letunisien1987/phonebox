@@ -454,6 +454,7 @@ class MainActivity : Activity(), SensorEventListener {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         link = AgentLink(this)
+        mmScreenWatch()
         // once per process, not per activity, on a thread of its own: this activity's executor may be shut down before it runs
         if (lastRunLogged.compareAndSet(false, true)) Thread({ logLastRun() }, "fd-last-run").apply { isDaemon = true }.start()
         fdChecks.scheduleWithFixedDelay({ checkFds() }, 1, 1, TimeUnit.MINUTES)
@@ -752,19 +753,56 @@ class MainActivity : Activity(), SensorEventListener {
      */
     private var mouseAsFinger = false
 
-    // Ma Maison éteint l'écran sur batterie après 60 s sans toucher SA fenêtre : elle ne voit pas les touchers
-    // faits ici. On lui dit « quelqu'un est là » (même message que son test adb), au plus une fois toutes les 15 s.
-    private var mmDernierSignal = 0L
-    private fun mmReveil(e: MotionEvent) {
-        if (e.actionMasked != MotionEvent.ACTION_DOWN) return
-        val now = android.os.SystemClock.uptimeMillis()
-        if (now - mmDernierSignal < 15_000) return
-        mmDernierSignal = now
-        try { sendBroadcast(android.content.Intent("ch.elghoudi.mamaison.VISAGE_SIMULE").setPackage("ch.elghoudi.mamaison").putExtra("secondes", 90)) } catch (_: Exception) {}
+    // Ma Maison (v80) : toucher de réveil — les gestes qui commencent écran éteint ou moins de mmWakeIgnoreMs après
+    // l'allumage sont avalés en entier (DOWN → UP), pour qu'un toucher qui réveille ne fasse que réveiller.
+    @Volatile private var mmScreenOnAt = 0L
+    @Volatile private var mmWakeIgnoreMs = 1000L
+    private var mmSwallow = false
+    private var mmScreenReceiver: BroadcastReceiver? = null
+    private val mmCamera by lazy {
+        MmCamera(this) { names ->
+            val json = org.json.JSONArray(names).toString()
+            runOnUiThread { if (!destroyed) web.evaluateJavascript("window.mmPrenoms && window.mmPrenoms($json)", null) }
+        }
+    }
+
+    private fun mmScreenWatch() {
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                when (intent?.action) {
+                    Intent.ACTION_SCREEN_ON -> {
+                        mmScreenOnAt = SystemClock.uptimeMillis()
+                        if (resumed) mmCamera.start("écran allumé")   // sinon onResume s'en charge (caméra = premier plan)
+                    }
+                    Intent.ACTION_SCREEN_OFF -> {
+                        mmScreenOnAt = 0L
+                        mmCamera.stop("écran éteint")
+                        if (!destroyed) web.evaluateJavascript("window.mmPrenoms && window.mmPrenoms([])", null)
+                    }
+                }
+            }
+        }
+        mmScreenReceiver = r
+        val f = IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(r, f)
+    }
+
+    /** true = ce geste est avalé (il a commencé écran éteint ou juste après l'allumage). */
+    private fun mmReveil(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            val since = SystemClock.uptimeMillis() - mmScreenOnAt
+            mmSwallow = mmWakeIgnoreMs > 0 && (!pm.isInteractive || (mmScreenOnAt > 0 && since < mmWakeIgnoreMs))
+            if (mmSwallow) Log.i("PhoneBoxMm", "toucher de réveil avalé (${if (pm.isInteractive) "$since ms après l'allumage" else "écran éteint"})")
+        }
+        val swallow = mmSwallow
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) mmSwallow = false
+        return swallow
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        mmReveil(event)
+        if (mmReveil(event)) return true
         if (Build.VERSION.SDK_INT < 23 || event.getToolType(0) != MotionEvent.TOOL_TYPE_MOUSE)
             return super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN)
@@ -875,6 +913,8 @@ class MainActivity : Activity(), SensorEventListener {
         // Ma Maison : au redémarrage le kiosque revient seul, sans attendre la config de l'agent
         if (Kiosque.voulu(this) && Kiosque.proprietaire(this)) Kiosque.applique(this, true)
         resumed = true
+        // Ma Maison (v80) : caméra → serveur, si l'écran vient de s'allumer (la caméra n'ouvre qu'au premier plan)
+        if (mmScreenOnAt > 0 && SystemClock.uptimeMillis() - mmScreenOnAt < mmCamera.config.sec * 1000L) mmCamera.start("reprise")
         if (standbyMode != "off") {
             standbyHandler.removeCallbacks(standbyTick)
             standbyHandler.post(standbyTick)
@@ -909,6 +949,7 @@ class MainActivity : Activity(), SensorEventListener {
     }
 
     override fun onPause() {
+        mmCamera.stop("appli en pause")
         // The flash goes out with the pause, under the lock the bridge's setTorch checks `resumed` with, so a light
         // that raced the pause cannot outlast it; the panel's own off may not run once the WebView is paused.
         synchronized(torch) {
@@ -938,6 +979,8 @@ class MainActivity : Activity(), SensorEventListener {
         standbyPowerReceiver?.let { runCatching { unregisterReceiver(it) } }
         standbyUsbReceiver?.let { runCatching { unregisterReceiver(it) } }
         standbyScreenReceiver?.let { runCatching { unregisterReceiver(it) } }
+        mmScreenReceiver?.let { runCatching { unregisterReceiver(it) } }
+        runCatching { mmCamera.stop("fin") }
         standbyProbes.shutdownNow()
         fdChecks.shutdownNow()
         dictation.cancel(0)
@@ -1325,6 +1368,18 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun mmKiosqueApps(key: String, apps: String) {
             if (ok(key)) Kiosque.memoriseApps(this@MainActivity, apps)
+        }
+
+        /** Ma Maison (v80) : toucher de réveil (ms) et brique caméra → serveur (display.*). */
+        @JavascriptInterface
+        fun mmReglages(key: String, wakeIgnoreMs: Int, cameraOn: Boolean, cameraUrl: String, cameraSec: Int, minScore: Double) {
+            if (!ok(key)) return
+            mmWakeIgnoreMs = wakeIgnoreMs.coerceIn(0, 5000).toLong()
+            val url = cameraUrl.trim().takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: ""
+            val before = mmCamera.config
+            mmCamera.config = MmCamera.Config(cameraOn && url.isNotEmpty(), url, cameraSec.coerceIn(3, 300), minScore.coerceIn(0.0, 1.0))
+            if (before != mmCamera.config) Log.i("PhoneBoxMm", "réglages : toucher de réveil $mmWakeIgnoreMs ms, caméra ${if (mmCamera.config.on) "→ $url (${mmCamera.config.sec} s)" else "off"}")
+            if (!mmCamera.config.on) mmCamera.stop("caméra désactivée")
         }
 
         /** The computers this phone is paired with (for switching over Wi-Fi). */

@@ -86,7 +86,7 @@ export const $ = (id) => document.getElementById(id);
 // the panel's own frames receive (MainActivity.bridgeKey). This wrapper adds it.
 const BRIDGE = ['battery', 'buzz', 'haptic', 'is24Hour', 'pcs', 'connectionSettings', 'selectPc', 'forgetPc', 'setBrightness', 'setHomeScreen', 'setOrientation',
   'setPinned', 'setVolumeKeys', 'setStandby', 'setLanguage', 'transport', 'sensors', 'version', 'canListen', 'listen', 'stopListening', 'cancelListening', 'trackpad', 'canWake', 'wakePc', 'openBridge', 'phoneMedia', 'phoneMediaArt', 'phoneMediaControl', 'phoneAudio', 'phoneVolume', 'phoneMute', 'openGitHubPullRequest', 'nextAlarm', 'openAlarms', 'setTorch',
-  'phoneApps', 'launchApp', 'mmAppel', 'mmKiosqueApps'];
+  'phoneApps', 'launchApp', 'mmAppel', 'mmKiosqueApps', 'mmReglages'];
 export const bridge = typeof Android === 'undefined' ? null : Object.fromEntries(BRIDGE.filter((m) => typeof Android[m] === 'function')
   .map((m) => [m, (...args) => Android[m](window.__phoneboxKey || '', ...args)]));
 // Live preview inside the agent's layout editor: the layout comes from the editor (unsaved), not from the agent.
@@ -131,6 +131,7 @@ export let lastUserTouch = 0;     // last real touch or key (rules wait a while 
 export let wakeUntil = 0;
 export let rulesPaused = null;    // unix ms until which the agent's rules are paused
 export let nightOn = null;
+let nightDim = false; // Ma Maison (v80) : nuit en style « dim » (pages normales, luminosité de nuit)
 let refreshBatteryReminder;
 // AOD (#859): the night screen turned on by hand from the overview and kept until it is turned off, with a weather line.
 // Only on the phone: kept in the WebView's storage, and a storage that can't be read means off.
@@ -2143,6 +2144,17 @@ export function buildLayout() {
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
+    // Ma Maison (v80) : toucher une zone vide (hors widget) ouvre la page « emptyTap » ; un glissement ne compte pas
+    if (p.emptyTap && !PREVIEW) {
+      let down = null;
+      sec.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+      sec.addEventListener('click', (e) => {
+        if (e.target.closest('.w') || !down) return;
+        const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+        if (moved > 12 || Date.now() - down.t > 800) return;
+        gotoPageRef(p.emptyTap);
+      });
+    }
     // Ma Maison : une page « mm:… » est une toile plein écran (sans marge ni écart de grille PhoneBox)
     if (p.widgets.length === 1 && /^mm:/.test(p.widgets[0].options?.text || '')) sec.classList.add('mm-toile');
     // page en grille fine avec des widgets Ma Maison (v76) : marges et écarts à l'échelle v75 (mamaison.css .mm-cartes)
@@ -3534,6 +3546,15 @@ function reconcileUnreachableNight(now = new Date()) {
   const dark = darkRoom && cfg.display?.nightWhenDark === true;
   // a running rule can hold the night screen up (its "night" action): the agent's active list carries ids only, so match them against cfg.rules
   const ruleNight = (D.state?.rules || []).some((id) => (cfg.rules || []).some((r) => r.id === id && r.then === 'night'));
+  // Ma Maison (v80) : style « dim » = la nuit ne remplace pas les pages, elle baisse seulement la luminosité
+  if (cfg.night?.style === 'dim' && !aodOn) {
+    setNight(false);
+    const dimNow = !PREVIEW && (isNight(now) || dark || unreachable || ruleNight);
+    if (dimNow !== nightDim) { nightDim = dimNow; document.body.classList.toggle('night-dim', dimNow); applyBrightness(true); }
+    else if (dimNow) applyBrightness();
+    return;
+  }
+  if (nightDim) { nightDim = false; document.body.classList.remove('night-dim'); applyBrightness(true); }
   setNight(aodOn ? Date.now() > wakeUntil
     : (isNight(now) || dark || unreachable || ruleNight) && Date.now() > wakeUntil && !isTouching());
 }
@@ -3542,7 +3563,20 @@ function reconcileUnreachableNight(now = new Date()) {
  * screen must already be on if the schedule says so (nightOn is null at start, and new settings may move the night).
  * Only ever turns night on; tick() keeps the state up to date as before, so the day is unchanged.
  */
-function nightBeforeBuild() { if ((aodOn || isNight(new Date())) && Date.now() > wakeUntil) setNight(true); }
+function nightBeforeBuild() { if (cfg.night?.style === 'dim' && !aodOn) return; if ((aodOn || isNight(new Date())) && Date.now() > wakeUntil) setNight(true); }
+
+/** Ma Maison (v80) : la luminosité de nuit, ou la valeur envoyée (0 à 100 %) sous la clé night.brightnessKey. */
+export function nightBrightness() {
+  const key = cfg.night?.brightnessKey;
+  const item = key ? D.push?.[key] : null;
+  if (item) {
+    const d = item.data;
+    const raw = d !== null && typeof d === 'object' ? (d.value ?? d.state) : d;
+    const n = parseFloat(raw);
+    if (Number.isFinite(n)) return Math.max(0.01, Math.min(1, n > 1 ? n / 100 : n));
+  }
+  return cfg.night?.brightness ?? 0.02;
+}
 
 // ---------------------------------------------------------------- phone sensors
 // Room light (lux) and proximity come from the Android shell. Brightness can follow the room, the night screen can
@@ -3559,7 +3593,7 @@ export function applyBrightness(force = false) {
   if (!bridge) return;
   let v = -1; // the phone's own setting
   if (torchOn === 'screen') v = 1;
-  else if (nightOn) v = cfg.night?.brightness ?? 0.02;
+  else if (nightOn || nightDim) v = nightBrightness();
   else if (cfg.display?.autoBrightness && lux != null) v = luxToBrightness(lux);
   if (!force && lastBrightness != null && v >= 0 && lastBrightness >= 0 && Math.abs(v - lastBrightness) < 0.04) return;
   lastBrightness = v;
@@ -3756,6 +3790,10 @@ export function applyDisplay() {
   try { bridge.setLanguage?.(I18n?.getPref() || 'auto'); } catch (_) {}
   try { bridge.setVolumeKeys && bridge.setVolumeKeys(d.volumeKeys !== false); } catch (_) {}
   try { bridge.mmKiosqueApps && bridge.mmKiosqueApps(typeof d.kioskApps === 'string' ? d.kioskApps : ''); } catch (_) {}
+  try {
+    bridge.mmReglages && bridge.mmReglages(+(d.wakeTouchIgnoreMs ?? 1000), d.cameraUpload === true,
+      typeof d.cameraUploadUrl === 'string' ? d.cameraUploadUrl : '', +(d.cameraUploadSec ?? 20), +(d.cameraMinScore ?? 0.6));
+  } catch (_) {}
   try { bridge.setPinned && bridge.setPinned(d.pin === true); } catch (_) {}
   try { bridge.setOrientation && bridge.setOrientation(['portrait', 'auto'].includes(d.orientation) ? d.orientation : 'landscape'); } catch (_) {}
   try { bridge.setHomeScreen && bridge.setHomeScreen(d.homeScreen === true); } catch (_) {}
