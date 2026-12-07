@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ma Maison : propriétaire de l'appareil (kiosque complet, Kiosque.kt). support-transfer-ownership = une autre
+     appli propriétaire peut nous céder la place sans remise à zéro (DevicePolicyManager.transferOwnership). -->
+<device-admin>
+    <support-transfer-ownership />
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

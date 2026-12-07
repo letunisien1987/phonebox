@@ -94,6 +94,18 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Ma Maison : kiosque complet quand PhoneBox est propriétaire de l'appareil (Kiosque.kt). -->
+        <receiver
+            android:name=".KiosqueAdmin"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/mm_kiosque_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.TRANSFER_OWNERSHIP_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
         <!-- Phone bridge screen: the switches and status. Opened by the panel and the service's notification. -->
         <activity
             android:name=".BridgeActivity"

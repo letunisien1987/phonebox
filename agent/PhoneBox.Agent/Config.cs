@@ -405,6 +405,9 @@ public sealed class DisplayConfig
     public int IdleDimMin { get; set; }
     /// <summary>Screen pinning: Home and Recents stay on the panel.</summary>
     public bool Pin { get; set; }
+    /// <summary>Ma Maison : applis autorisées pendant le kiosque complet (PhoneBox propriétaire de l'appareil), noms de
+    /// paquet séparés par des virgules. PhoneBox est toujours autorisé. Sans propriétaire, sans effet.</summary>
+    public string KioskApps { get; set; } = "org.linphone, com.android.settings";
     /// <summary>The panel is the phone's home app: it starts after a reboot and Home returns to it.</summary>
     public bool HomeScreen { get; set; }
 
@@ -1267,6 +1270,8 @@ public sealed partial class ConfigStore(string path)
         // a language the panel does not have falls back to following the phone / browser. Matched case-insensitively
         // so "PT-br" still resolves, but stored in its canonical casing: i18n.js looks pt-BR up by exact code.
         var lang = (c.Display.Language ?? "").Trim();
+        c.Display.KioskApps = string.Join(", ", (c.Display.KioskApps ?? "").Split([',', ';', '\n', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(a => System.Text.RegularExpressions.Regex.IsMatch(a, @"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$")).Distinct().Take(20));
         c.Display.Language = DisplayConfig.Languages.FirstOrDefault(l => l.Equals(lang, StringComparison.OrdinalIgnoreCase)) ?? "auto";
         c.Display.SwitchCountdownSec = Math.Clamp(c.Display.SwitchCountdownSec, 0, 30);
         c.Display.TouchGraceSec = Math.Clamp(c.Display.TouchGraceSec, 0, 600);

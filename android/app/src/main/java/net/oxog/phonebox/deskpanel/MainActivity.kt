@@ -872,6 +872,8 @@ class MainActivity : Activity(), SensorEventListener {
         super.onResume()
         ClipboardService.sync(applicationContext) // Phone bridge: starts, stops or reconnects it to match the switch
         if (!hasWeb) return
+        // Ma Maison : au redémarrage le kiosque revient seul, sans attendre la config de l'agent
+        if (Kiosque.voulu(this) && Kiosque.proprietaire(this)) Kiosque.applique(this, true)
         resumed = true
         if (standbyMode != "off") {
             standbyHandler.removeCallbacks(standbyTick)
@@ -1311,11 +1313,18 @@ class MainActivity : Activity(), SensorEventListener {
         fun setPinned(key: String, on: Boolean) {
             if (!ok(key)) return
             runOnUiThread {
+                if (Kiosque.applique(this@MainActivity, on)) return@runOnUiThread // Ma Maison : propriétaire = kiosque complet
                 val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 val pinned = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
                     else @Suppress("DEPRECATION") am.isInLockTaskMode
                 try { if (on && !pinned) startLockTask() else if (!on && pinned) stopLockTask() } catch (_: Exception) {}
             }
+        }
+
+        /** Ma Maison : applis autorisées pendant le kiosque complet (display.kioskApps, envoyé avant setPinned). */
+        @JavascriptInterface
+        fun mmKiosqueApps(key: String, apps: String) {
+            if (ok(key)) Kiosque.memoriseApps(this@MainActivity, apps)
         }
 
         /** The computers this phone is paired with (for switching over Wi-Fi). */
@@ -1383,6 +1392,7 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun setHomeScreen(key: String, on: Boolean) {
             if (!ok(key)) return
+            if (!on && Kiosque.voulu(this@MainActivity) && Kiosque.proprietaire(this@MainActivity)) return // Ma Maison : le kiosque garde l'accueil
             val alias = ComponentName(this@MainActivity, "$packageName.HomeAlias")
             val want = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
             if (packageManager.getComponentEnabledSetting(alias) != want)
