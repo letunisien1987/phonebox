@@ -425,6 +425,9 @@ public sealed class DisplayConfig
     public int CameraUploadSec { get; set; } = 20;
     /// <summary>Score minimal (0 à 1) d'un prénom pour être affiché.</summary>
     public double CameraMinScore { get; set; } = 0.6;
+    /// <summary>Ma Maison (v80) : Wi-Fi faible latence. Tant que le panneau est au premier plan, PhoneBox tient un
+    /// verrou Wi-Fi WIFI_MODE_FULL_LOW_LATENCY (Android 10+) : Android coupe l'économie d'énergie Wi-Fi écran allumé.</summary>
+    public bool WifiLowLatency { get; set; } = true;
     /// <summary>The panel is the phone's home app: it starts after a reboot and Home returns to it.</summary>
     public bool HomeScreen { get; set; }
 

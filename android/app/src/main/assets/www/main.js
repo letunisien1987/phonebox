@@ -3792,7 +3792,7 @@ export function applyDisplay() {
   try { bridge.mmKiosqueApps && bridge.mmKiosqueApps(typeof d.kioskApps === 'string' ? d.kioskApps : ''); } catch (_) {}
   try {
     bridge.mmReglages && bridge.mmReglages(+(d.wakeTouchIgnoreMs ?? 1000), d.cameraUpload === true,
-      typeof d.cameraUploadUrl === 'string' ? d.cameraUploadUrl : '', +(d.cameraUploadSec ?? 20), +(d.cameraMinScore ?? 0.6));
+      typeof d.cameraUploadUrl === 'string' ? d.cameraUploadUrl : '', +(d.cameraUploadSec ?? 20), +(d.cameraMinScore ?? 0.6), d.wifiLowLatency !== false);
   } catch (_) {}
   try { bridge.setPinned && bridge.setPinned(d.pin === true); } catch (_) {}
   try { bridge.setOrientation && bridge.setOrientation(['portrait', 'auto'].includes(d.orientation) ? d.orientation : 'landscape'); } catch (_) {}

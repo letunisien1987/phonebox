@@ -17,6 +17,9 @@
     <!-- Dictation widget only: asked for the first time its microphone button is tapped -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Ma Maison : Wi-Fi faible latence pendant que le panneau est affiché (WifiLock, réglage display.wifiLowLatency) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <!-- Next alarm widget only: opens the Clock app's screen for a new alarm (a normal permission, never asked) -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />

@@ -757,6 +757,26 @@ class MainActivity : Activity(), SensorEventListener {
     // l'allumage sont avalés en entier (DOWN → UP), pour qu'un toucher qui réveille ne fasse que réveiller.
     @Volatile private var mmScreenOnAt = 0L
     @Volatile private var mmWakeIgnoreMs = 1000L
+    // Ma Maison (v80) : Wi-Fi faible latence (display.wifiLowLatency, oui par défaut). Verrou tenu tant que le panneau
+    // est au premier plan ; Android n'applique LOW_LATENCY qu'écran allumé et appli devant, et coupe alors l'économie Wi-Fi.
+    @Volatile private var mmWifiVoulu = true
+    private var mmWifiLock: android.net.wifi.WifiManager.WifiLock? = null
+    private fun mmWifiAppliquer() {
+        if (!mmWifiVoulu || !resumed) { mmWifiRelacher(if (!mmWifiVoulu) "réglage off" else "pas au premier plan"); return }
+        if (mmWifiLock?.isHeld == true) return
+        runCatching {
+            val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+            val mode = if (Build.VERSION.SDK_INT >= 29) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                else @Suppress("DEPRECATION") android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            val l = mmWifiLock ?: wm.createWifiLock(mode, "PhoneBox:faible-latence").also { it.setReferenceCounted(false); mmWifiLock = it }
+            l.acquire()
+            Log.i("PhoneBoxMm", "Wi-Fi faible latence : verrou pris (mode $mode)")
+        }.onFailure { Log.w("PhoneBoxMm", "Wi-Fi faible latence : échec ${it.message}") }
+    }
+    private fun mmWifiRelacher(pourquoi: String) {
+        val l = mmWifiLock ?: return
+        if (l.isHeld) runCatching { l.release(); Log.i("PhoneBoxMm", "Wi-Fi faible latence : verrou rendu ($pourquoi)") }
+    }
     private var mmSwallow = false
     private var mmScreenReceiver: BroadcastReceiver? = null
     private val mmCamera by lazy {
@@ -913,6 +933,7 @@ class MainActivity : Activity(), SensorEventListener {
         // Ma Maison : au redémarrage le kiosque revient seul, sans attendre la config de l'agent
         if (Kiosque.voulu(this) && Kiosque.proprietaire(this)) Kiosque.applique(this, true)
         resumed = true
+        mmWifiAppliquer()
         // Ma Maison (v80) : caméra → serveur, si l'écran vient de s'allumer (la caméra n'ouvre qu'au premier plan)
         if (mmScreenOnAt > 0 && SystemClock.uptimeMillis() - mmScreenOnAt < mmCamera.config.sec * 1000L) mmCamera.start("reprise")
         if (standbyMode != "off") {
@@ -950,6 +971,7 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onPause() {
         mmCamera.stop("appli en pause")
+        mmWifiRelacher("appli en pause")
         // The flash goes out with the pause, under the lock the bridge's setTorch checks `resumed` with, so a light
         // that raced the pause cannot outlast it; the panel's own off may not run once the WebView is paused.
         synchronized(torch) {
@@ -1372,8 +1394,9 @@ class MainActivity : Activity(), SensorEventListener {
 
         /** Ma Maison (v80) : toucher de réveil (ms) et brique caméra → serveur (display.*). */
         @JavascriptInterface
-        fun mmReglages(key: String, wakeIgnoreMs: Int, cameraOn: Boolean, cameraUrl: String, cameraSec: Int, minScore: Double) {
+        fun mmReglages(key: String, wakeIgnoreMs: Int, cameraOn: Boolean, cameraUrl: String, cameraSec: Int, minScore: Double, wifiLowLatency: Boolean) {
             if (!ok(key)) return
+            if (mmWifiVoulu != wifiLowLatency) { mmWifiVoulu = wifiLowLatency; runOnUiThread { mmWifiAppliquer() } }
             mmWakeIgnoreMs = wakeIgnoreMs.coerceIn(0, 5000).toLong()
             val url = cameraUrl.trim().takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: ""
             val before = mmCamera.config
