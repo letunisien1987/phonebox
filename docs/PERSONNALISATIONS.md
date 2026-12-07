@@ -45,7 +45,7 @@ git diff --name-status officiel-0.10.13 ma-maison
 |---|---|---|
 | `agent/PhoneBox.Agent/Catalog.cs` | ajouter nos widgets au catalogue sans toucher `widgets.json` | `WidgetsJson = Merge(Read("widgets.json"), TryRead("widgets-maison.json"))` + fonctions `Merge` (insère nos widgets en tête) et `TryRead` |
 | `agent/PhoneBox.Agent/PhoneBox.Agent.csproj` | embarquer `widgets-maison.json` | `<EmbeddedResource Include="widgets-maison.json" LogicalName="widgets-maison.json" />` à côté de `widgets.json` |
-| `agent/PhoneBox.Agent/Config.cs` | garder la grille fine et l'option « remonter » à l'enregistrement | `PageConfig.Grain` (2 à 8) et `PageConfig.Reflow` (`"remonter"`) ; bornes x/y/w/h multipliées par le grain |
+| `agent/PhoneBox.Agent/Config.cs` | garder la grille fine et l'option « remonter » à l'enregistrement | `PageConfig.Grain` (2 à 8) et `PageConfig.Reflow` (`"remonter"`) ; bornes x/y/w/h multipliées par le grain  ; `ToPublic()` les transmet aussi à la tablette (test `MaMaisonPublicConfigTests`) |
 | `agent/PhoneBox.Agent/Program.cs` | aperçu de l'éditeur avec les vraies données de la maison | `app.MapGet("/mm/etat", …)` en **lecture seule** vers le pont (`MM_PONT`, défaut `http://192.168.1.3:8100`), jamais `/mm/cmd` |
 | `agent/PhoneBox.Agent/settings.html` | grille fine dans l'éditeur ; bon nombre de lignes pour la murale | `grainOf`, `editGrain`, `gridCols/gridRows × grain`, `widgetDef` mis à l'échelle, `addWidget` × grain ; réglages de page « Précision de la grille » et « Quand un widget se cache » ; lignes des écrans `tablet`/`wide` prises dans `grid.js` (`designGrid(..., { tabletRows: true })`, murale = 12×14) |
 
